@@ -16,7 +16,7 @@
             android:src="@drawable/ic_auto_expand_gift_white" />
     </FrameLayout>
 
-    <!-- 展开态：金色描边胶囊 -->
+    <!-- 展开态：抢/发用文字，设置/收起用图标 -->
     <LinearLayout
         android:id="@+id/red_packet_toolbar_expanded"
         android:layout_width="52dp"
@@ -27,34 +27,40 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp">
 
-        <ImageView
+        <TextView
             android:id="@+id/red_packet_btn_exclusive"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:background="@drawable/bg_auto_btn_idle"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_auto_exclusive" />
+            android:gravity="center"
+            android:text="专"
+            android:textColor="#A855E0"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-        <ImageView
+        <TextView
             android:id="@+id/red_packet_btn_lucky"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_auto_btn_idle"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_auto_lucky" />
+            android:gravity="center"
+            android:text="拼"
+            android:textColor="#E85D4C"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
-        <ImageView
+        <TextView
             android:id="@+id/red_packet_btn_send"
             android:layout_width="40dp"
             android:layout_height="40dp"
             android:layout_marginTop="8dp"
             android:background="@drawable/bg_auto_btn_idle"
-            android:padding="8dp"
-            android:scaleType="fitCenter"
-            android:src="@drawable/ic_auto_send" />
+            android:gravity="center"
+            android:text="发"
+            android:textColor="#C9A227"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <ImageView
             android:id="@+id/red_packet_btn_setting"

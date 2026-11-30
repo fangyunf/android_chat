@@ -96,7 +96,7 @@
                     android:layout_marginEnd="28dp"
                     android:text="全部"
                     android:textColor="@color/xingyan_filter_unselected"
-                    android:textSize="14sp" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/fun_conversation_filter_all_badge"
@@ -119,7 +119,7 @@
                     android:layout_marginEnd="28dp"
                     android:text="单聊"
                     android:textColor="@color/xingyan_filter_unselected"
-                    android:textSize="14sp" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/fun_conversation_filter_p2p_badge"
@@ -141,7 +141,7 @@
                     android:layout_height="wrap_content"
                     android:text="群聊"
                     android:textColor="@color/xingyan_filter_unselected"
-                    android:textSize="14sp" />
+                    android:textSize="17sp" />
 
                 <TextView
                     android:id="@+id/fun_conversation_filter_team_badge"
@@ -167,7 +167,7 @@
                     android:layout_height="wrap_content"
                     android:text="切换账号"
                     android:textColor="@color/xingyan_switch_account"
-                    android:textSize="13sp" />
+                    android:textSize="15sp" />
             </LinearLayout>
 
             <LinearLayout

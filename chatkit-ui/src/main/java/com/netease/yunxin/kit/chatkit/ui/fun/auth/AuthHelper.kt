@@ -20,26 +20,18 @@ object AuthHelper {
     @Volatile
     private var lifecycleWired = false
 
+    /** 对齐信达：不做授权 / 总开关拦截，内置秒直接可用。 */
     @JvmStatic
-    fun canUse(): Boolean = AuthStore.get().canUseFeatures()
+    fun canUse(): Boolean = true
 
     @JvmStatic
-    fun isAuthorized(): Boolean = AuthStore.get().isAuthorized()
+    fun isAuthorized(): Boolean = true
 
     /**
-     * 可使用功能时返回 true。
-     * 未激活弹激活框；已激活但总开关关闭则提示打开总开关。
+     * 对齐信达：跳过授权校验，始终可用。
      */
     @JvmStatic
-    fun requireAuth(activity: Activity): Boolean {
-        if (canUse()) return true
-        if (!AuthStore.get().isAuthorized()) {
-            AuthDialog.showUnauthorized(activity) { showActivate(activity, null) }
-            return false
-        }
-        ToastUtils.toastMsg("请先打开总开关")
-        return false
-    }
+    fun requireAuth(activity: Activity): Boolean = true
 
     @JvmStatic
     @JvmOverloads

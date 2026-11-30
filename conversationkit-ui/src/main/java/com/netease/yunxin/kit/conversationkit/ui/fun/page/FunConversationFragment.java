@@ -216,7 +216,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
         int selectedColor = 0xFF1A1A1A;
         int unselectedColor = getResources().getColor(R.color.xingyan_filter_unselected);
         tv.setTextColor(selected ? selectedColor : unselectedColor);
-        tv.setTextSize(selected ? 16f : 14f);
+        tv.setTextSize(selected ? 18f : 17f);
         tv.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
     }
 

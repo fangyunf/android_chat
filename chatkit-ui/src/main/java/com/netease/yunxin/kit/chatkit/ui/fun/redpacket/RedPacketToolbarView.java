@@ -2,6 +2,7 @@ package com.netease.yunxin.kit.chatkit.ui.fun.redpacket;
 
 import android.app.Activity;
 import android.content.Context;
+import android.graphics.Color;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.LayoutInflater;
@@ -10,6 +11,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import com.netease.yunxin.kit.chatkit.ui.R;
 import com.netease.yunxin.kit.chatkit.ui.fun.auth.AuthHelper;
@@ -31,9 +33,9 @@ public class RedPacketToolbarView extends FrameLayout {
 
     private View expandedLayout;
     private View collapsedLayout;
-    private ImageView btnExclusive;
-    private ImageView btnLucky;
-    private ImageView btnSend;
+    private TextView btnExclusive;
+    private TextView btnLucky;
+    private TextView btnSend;
     private ImageView btnSetting;
     private ImageView btnClose;
 
@@ -187,20 +189,16 @@ public class RedPacketToolbarView extends FrameLayout {
     }
 
     private void refreshState() {
-        setIconActive(btnExclusive, manager.isGrabExclusiveActive(),
-                R.drawable.ic_auto_exclusive, R.drawable.ic_auto_exclusive_white,
-                R.drawable.bg_auto_btn_exclusive);
-        setIconActive(btnLucky, manager.isGrabLuckyActive(),
-                R.drawable.ic_auto_lucky, R.drawable.ic_auto_lucky_white,
-                R.drawable.bg_auto_btn_lucky);
+        setTextActive(btnExclusive, manager.isGrabExclusiveActive(),
+                "#A855E0", R.drawable.bg_auto_btn_exclusive);
+        setTextActive(btnLucky, manager.isGrabLuckyActive(),
+                "#E85D4C", R.drawable.bg_auto_btn_lucky);
         if (manager.isAutoSendActive()) {
-            setIconActive(btnSend, true,
-                    R.drawable.ic_auto_send, R.drawable.ic_auto_stop_white,
-                    R.drawable.bg_auto_btn_send);
+            btnSend.setText("停");
+            setTextActive(btnSend, true, "#C9A227", R.drawable.bg_auto_btn_send);
         } else {
-            setIconActive(btnSend, false,
-                    R.drawable.ic_auto_send, R.drawable.ic_auto_send_white,
-                    R.drawable.bg_auto_btn_send);
+            btnSend.setText("发");
+            setTextActive(btnSend, false, "#C9A227", R.drawable.bg_auto_btn_send);
         }
         btnSetting.setImageResource(R.drawable.ic_auto_setting);
         btnSetting.setBackgroundResource(R.drawable.bg_auto_btn_idle);
@@ -208,14 +206,13 @@ public class RedPacketToolbarView extends FrameLayout {
         btnClose.setBackgroundResource(R.drawable.bg_auto_btn_idle);
     }
 
-    private void setIconActive(ImageView view, boolean active,
-                               int idleIcon, int activeIcon, int activeBg) {
+    private void setTextActive(TextView view, boolean active, String idleColor, int activeBg) {
         if (active) {
             view.setBackgroundResource(activeBg);
-            view.setImageResource(activeIcon);
+            view.setTextColor(Color.WHITE);
         } else {
             view.setBackgroundResource(R.drawable.bg_auto_btn_idle);
-            view.setImageResource(idleIcon);
+            view.setTextColor(Color.parseColor(idleColor));
         }
     }
 
