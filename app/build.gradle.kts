@@ -21,8 +21,8 @@ android {
         applicationId = "com.turunsi.huacai"
         minSdk = 21
         targetSdk = 33
-        versionCode = 101
-        versionName = "1.0.1"
+        versionCode = 103
+        versionName = "1.0.3"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

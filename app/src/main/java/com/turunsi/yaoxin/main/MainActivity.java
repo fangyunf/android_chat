@@ -341,18 +341,19 @@ public class MainActivity extends BaseActivity implements EasyPermissions.Permis
         mConversationFragment = FunConversationFragment.newInstance(0);
         mConversationFragment1 = FunConversationFragment.newInstance(1);
         mContactFragment = new ContactNewFragment();
-        fragments.add(mConversationFragment);
+        // 花财：群聊 → 消息 → 好友 → 我的
         fragments.add(mConversationFragment1);
+        fragments.add(mConversationFragment);
         fragments.add(mContactFragment);
         fragments.add(new MineFragment());
-//        fragments.add(mConversationFragment1);
         FragmentAdapter fragmentAdapter = new FragmentAdapter(this);
         fragmentAdapter.setFragmentList(fragments);
         activityMainBinding.viewPager.setUserInputEnabled(false);
         activityMainBinding.viewPager.setAdapter(fragmentAdapter);
         activityMainBinding.viewPager.setCurrentItem(START_INDEX, false);
         activityMainBinding.viewPager.setOffscreenPageLimit(fragments.size());
-        mCurrentTab = activityMainBinding.conversationBtnGroup;
+        mCurrentTab = activityMainBinding.conversationBtnGroup1;
+        AppProxy.getInstance().showType = 2;
         //changeStatusBarColor(R.color.color_white);
         StatusBarUtils.setStatusBarLightMode(this, true, true);
         resetTabStyle();
@@ -430,15 +431,17 @@ public class MainActivity extends BaseActivity implements EasyPermissions.Permis
             activityMainBinding.mine.setTextColor(getResources().getColor(R.color.tab_checked_color));
             activityMainBinding.mine.setCompoundDrawablesWithIntrinsicBounds(null, getResources().getDrawable(R.mipmap.mine_tabbar_mine_sel), null, null);
             changeStatusBarColor(R.color.color_white);
-        } else if (mCurrentTab == activityMainBinding.conversationBtnGroup) {
-            activityMainBinding.viewPager.setCurrentItem(0, false);
-            activityMainBinding.conversation.setTextColor(getResources().getColor(R.color.tab_checked_color));
-            activityMainBinding.conversation.setCompoundDrawablesWithIntrinsicBounds(null, getResources().getDrawable(R.mipmap.mine_tabbar_msg_sel), null, null);
-            changeStatusBarColor(R.color.fun_page_bg_color);
         } else if (mCurrentTab == activityMainBinding.conversationBtnGroup1) {
-            activityMainBinding.viewPager.setCurrentItem(1, false);
+            // 群聊
+            activityMainBinding.viewPager.setCurrentItem(0, false);
             activityMainBinding.conversation1.setTextColor(getResources().getColor(R.color.tab_checked_color));
             activityMainBinding.conversation1.setCompoundDrawablesWithIntrinsicBounds(null, getResources().getDrawable(R.mipmap.mine_tabbar_msg_group_sel), null, null);
+            changeStatusBarColor(R.color.fun_page_bg_color);
+        } else if (mCurrentTab == activityMainBinding.conversationBtnGroup) {
+            // 消息
+            activityMainBinding.viewPager.setCurrentItem(1, false);
+            activityMainBinding.conversation.setTextColor(getResources().getColor(R.color.tab_checked_color));
+            activityMainBinding.conversation.setCompoundDrawablesWithIntrinsicBounds(null, getResources().getDrawable(R.mipmap.mine_tabbar_msg_sel), null, null);
             changeStatusBarColor(R.color.fun_page_bg_color);
         } else if (mCurrentTab == activityMainBinding.conversationBtnShop) {
             activityMainBinding.viewPager.setCurrentItem(0, false);

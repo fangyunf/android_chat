@@ -114,6 +114,8 @@ public class BuyGroupFeatureActivity extends BaseActivity implements View.OnClic
 //                        }
                         ArrayList<GroupInfoBean> tempArr = new ArrayList<>();
                         if (tempList.size() > 1 ) {
+                            // 花财：群升级免费
+                            tempList.get(1).price = 0;
                             tempList.get(1).isSelected = true;
                             tempArr.add(tempList.get(1));
                             adapter.setItems(tempArr);
@@ -142,11 +144,11 @@ public class BuyGroupFeatureActivity extends BaseActivity implements View.OnClic
             _updateUI();
         } else if (v == binding.activityBuyGroupFeatureBuyTv) {
             int grade = -1;
-            String moneyStr = "";
+            // 花财：群升级免费
+            String moneyStr = "0";
             for (GroupInfoBean tempBean :adapter.getItems()) {
                 if (tempBean.isSelected) {
                     grade = tempBean.grade;
-                    moneyStr = NumberUtil.formartMoney(tempBean.price + "");
                 }
 
             }
