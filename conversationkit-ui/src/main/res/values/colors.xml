@@ -15,4 +15,9 @@
     <color name="color_fceeee">#fceeee</color>
     <color name="color_5a5a5a">#5a5a5a</color>
 
+    <!-- 星衍消息页筛选 -->
+    <color name="xingyan_filter_unselected">#999999</color>
+    <color name="xingyan_switch_account">#9B6BFF</color>
+    <color name="xingyan_msg_bg">#F5F6F8</color>
+
 </resources>

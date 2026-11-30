@@ -1,99 +1,80 @@
 <?xml version="1.0" encoding="utf-8"?>
 <merge xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <LinearLayout
+    <!-- 收起态：金色礼盒圆钮 -->
+    <FrameLayout
         android:id="@+id/red_packet_toolbar_collapsed"
         android:layout_width="44dp"
         android:layout_height="44dp"
-        android:background="@drawable/bg_red_packet_toolbar_btn"
-        android:gravity="center"
-        android:orientation="vertical"
+        android:background="@drawable/bg_auto_btn_collapsed"
         android:visibility="gone">
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="☰"
-            android:textColor="#666666"
-            android:textSize="18sp" />
-    </LinearLayout>
+        <ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_gravity="center"
+            android:src="@drawable/ic_auto_expand_gift_white" />
+    </FrameLayout>
 
+    <!-- 展开态：金色描边胶囊 -->
     <LinearLayout
         android:id="@+id/red_packet_toolbar_expanded"
-        android:layout_width="44dp"
+        android:layout_width="52dp"
         android:layout_height="wrap_content"
-        android:background="@android:color/transparent"
+        android:background="@drawable/bg_auto_redpacket_rail"
         android:gravity="center_horizontal"
-        android:orientation="vertical">
+        android:orientation="vertical"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp">
 
-        <TextView
+        <ImageView
             android:id="@+id/red_packet_btn_exclusive"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:background="@drawable/bg_red_packet_toolbar_btn"
-            android:gravity="center"
-            android:text="专"
-            android:textColor="#7B4DFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_auto_btn_idle"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_auto_exclusive" />
 
-        <TextView
+        <ImageView
             android:id="@+id/red_packet_btn_lucky"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_red_packet_toolbar_btn"
-            android:gravity="center"
-            android:text="拼"
-            android:textColor="#7B4DFF"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:background="@drawable/bg_auto_btn_idle"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_auto_lucky" />
 
-        <TextView
+        <ImageView
             android:id="@+id/red_packet_btn_send"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_red_packet_toolbar_btn"
-            android:gravity="center"
-            android:text="➤"
-            android:textColor="#E54545"
-            android:textSize="16sp"
-            android:textStyle="bold" />
+            android:background="@drawable/bg_auto_btn_idle"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_auto_send" />
 
-        <TextView
-            android:id="@+id/red_packet_btn_fan"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_red_packet_toolbar_btn"
-            android:gravity="center"
-            android:text="粉"
-            android:textColor="#E54545"
-            android:textSize="16sp"
-            android:textStyle="bold" />
-
-        <TextView
+        <ImageView
             android:id="@+id/red_packet_btn_setting"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_red_packet_toolbar_btn"
-            android:gravity="center"
-            android:text="⚙"
-            android:textColor="#666666"
-            android:textSize="16sp" />
+            android:background="@drawable/bg_auto_btn_idle"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_auto_setting" />
 
-        <TextView
+        <ImageView
             android:id="@+id/red_packet_btn_close"
-            android:layout_width="44dp"
-            android:layout_height="44dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_red_packet_toolbar_btn"
-            android:gravity="center"
-            android:text="✕"
-            android:textColor="#666666"
-            android:textSize="16sp" />
+            android:background="@drawable/bg_auto_btn_idle"
+            android:padding="8dp"
+            android:scaleType="fitCenter"
+            android:src="@drawable/ic_auto_collapse" />
     </LinearLayout>
 
 </merge>

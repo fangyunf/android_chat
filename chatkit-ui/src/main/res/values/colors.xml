@@ -44,4 +44,13 @@
     <color name="color_007aff">#007AFF</color>
     <color name="color_222222">#222222</color>
 
+    <!-- 星衍 / 愉悦打包机 -->
+    <color name="auto_theme_gold">#D4AF37</color>
+    <color name="auto_theme_gold_light">#E8C96A</color>
+    <color name="auto_exclusive">#A855E0</color>
+    <color name="auto_lucky">#E85D4C</color>
+    <color name="auto_accent">#C9A227</color>
+    <color name="auto_gray">#8A8A8A</color>
+    <color name="auto_rail_bg">#F0FFFFFF</color>
+
 </resources>

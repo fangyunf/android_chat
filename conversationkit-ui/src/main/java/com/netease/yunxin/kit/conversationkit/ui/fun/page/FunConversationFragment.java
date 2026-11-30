@@ -134,10 +134,13 @@ public class FunConversationFragment extends ConversationBaseFragment {
         initView();
         if (_type == 1) {
             viewBinding.funConversationFragmentTitleTv.setText("群聊");
-        } else if (_type == 3) {
-            viewBinding.funConversationFragmentTitleTv.setText("消息");
+            viewBinding.funConversationFragmentFilterLl.setVisibility(View.GONE);
+            viewBinding.funConversationNoticeBannerLl.setVisibility(View.GONE);
         } else {
-            viewBinding.funConversationFragmentTitleTv.setText("对话");
+            // 消息页：全部 / 单聊 / 群聊 + 切换账号
+            viewBinding.funConversationFragmentTitleTv.setText("消息");
+            viewBinding.funConversationFragmentFilterLl.setVisibility(View.VISIBLE);
+            setupFilterBar();
         }
         viewBinding.funConversationFragmentSearchLl.setOnClickListener(v -> {
             XKitRouter.withKey("SearchNewActivity")
@@ -179,6 +182,68 @@ public class FunConversationFragment extends ConversationBaseFragment {
         }
 
 
+    }
+
+    private void setupFilterBar() {
+        viewBinding.funConversationFilterAllTv.setOnClickListener(v -> selectFilter(0));
+        viewBinding.funConversationFilterP2pTv.setOnClickListener(v -> selectFilter(1));
+        viewBinding.funConversationFilterTeamTv.setOnClickListener(v -> selectFilter(2));
+        viewBinding.funConversationSwitchAccountTv.setOnClickListener(v ->
+                XKitRouter.withKey(com.yaoxin.appbase.net.Constant.ExchangeAccountActivityKey)
+                        .withContext(requireContext())
+                        .navigate());
+        updateFilterSelectionUI();
+        updateFilterBadges();
+    }
+
+    private void selectFilter(int mode) {
+        setListFilterMode(mode);
+        updateFilterSelectionUI();
+        // 切到「群聊」筛选项时隐藏喇叭公告 + 列表头系统公告
+        applyNoticeBanner(noticeText);
+        if (headerAdapterRef != null) {
+            headerAdapterRef.notifyDataSetChanged();
+        }
+    }
+
+    private void updateFilterSelectionUI() {
+        applyFilterTabStyle(viewBinding.funConversationFilterAllTv, listFilterMode == 0);
+        applyFilterTabStyle(viewBinding.funConversationFilterP2pTv, listFilterMode == 1);
+        applyFilterTabStyle(viewBinding.funConversationFilterTeamTv, listFilterMode == 2);
+    }
+
+    private void applyFilterTabStyle(TextView tv, boolean selected) {
+        int selectedColor = 0xFF1A1A1A;
+        int unselectedColor = getResources().getColor(R.color.xingyan_filter_unselected);
+        tv.setTextColor(selected ? selectedColor : unselectedColor);
+        tv.setTextSize(selected ? 16f : 14f);
+        tv.setTypeface(null, selected ? android.graphics.Typeface.BOLD : android.graphics.Typeface.NORMAL);
+    }
+
+    private void updateFilterBadges() {
+        if (viewBinding == null || viewBinding.funConversationFragmentFilterLl.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        int p2pUnread = countUnreadByViewType(1);
+        int teamUnread = countUnreadByViewType(2);
+        int allUnread = p2pUnread + teamUnread;
+        setFilterBadge(viewBinding.funConversationFilterAllBadge, allUnread);
+        setFilterBadge(viewBinding.funConversationFilterP2pBadge, p2pUnread);
+        setFilterBadge(viewBinding.funConversationFilterTeamBadge, teamUnread);
+    }
+
+    private void setFilterBadge(TextView badge, int count) {
+        if (count <= 0) {
+            badge.setVisibility(View.GONE);
+            return;
+        }
+        badge.setVisibility(View.VISIBLE);
+        badge.setText(count > 99 ? "99+" : String.valueOf(count));
+    }
+
+    @Override
+    protected void onConversationFilterApplied(List<ConversationBean> filtered) {
+        updateFilterBadges();
     }
 
     void searchWord() {
@@ -235,57 +300,49 @@ public class FunConversationFragment extends ConversationBaseFragment {
         _requestData();
     }
 
+    private void applyNoticeBanner(String message) {
+        noticeText = message == null ? "" : message.trim();
+        if ("null".equalsIgnoreCase(noticeText)) {
+            noticeText = "";
+        }
+        if (viewBinding == null) {
+            return;
+        }
+        // 喇叭条始终隐藏；列表头「系统公告」在全部/单聊常显
+        viewBinding.funConversationNoticeBannerLl.setVisibility(View.GONE);
+        try {
+            viewBinding.marqueeView.stopFlipping();
+        } catch (Exception ignored) {
+        }
+        if (headerAdapterRef != null) {
+            headerAdapterRef.notifyDataSetChanged();
+        }
+    }
+
     void _requestData() {
 
         HttpUtil.apiW().customer_notice()
                 .enqueue(new CommonCallback<NetData>() {
                     @Override
                     public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
-                        GroupInfoBean groupInfoBean = new Gson().fromJson(body.data.toString(), GroupInfoBean.class);
-                        if (groupInfoBean != null && groupInfoBean.content != null) {
-
-                            String message = groupInfoBean.content;
-                            if (message != null && !message.isEmpty()) {
-                                noticeText = message;
-                                // refresh header text if header exists
-                                if (headerAdapterRef != null) {
-                                    headerAdapterRef.notifyItemChanged(0);
+                        String message = "";
+                        try {
+                            if (body != null && body.data != null) {
+                                GroupInfoBean groupInfoBean =
+                                        new Gson().fromJson(body.data.toString(), GroupInfoBean.class);
+                                if (groupInfoBean != null && groupInfoBean.content != null) {
+                                    message = groupInfoBean.content;
                                 }
-                                viewBinding.marqueeView.startWithText(message);
-                                viewBinding.marqueeView.startWithText(message, com.sunfusheng.marqueeview.R.anim.anim_bottom_in, com.sunfusheng.marqueeview.R.anim.anim_top_out);
-                            } else {
-                                message = "";
-                                noticeText = message;
-                                if (headerAdapterRef != null) {
-                                    headerAdapterRef.notifyItemChanged(0);
-                                }
-                                viewBinding.marqueeView.startWithText(message);
-                                viewBinding.marqueeView.startWithText(message, com.sunfusheng.marqueeview.R.anim.anim_bottom_in, com.sunfusheng.marqueeview.R.anim.anim_top_out);
-
                             }
-                        } else {
-                            String message = "";
-                            noticeText = message;
-                            if (headerAdapterRef != null) {
-                                headerAdapterRef.notifyItemChanged(0);
-                            }
-                            viewBinding.marqueeView.startWithText(message);
-                            viewBinding.marqueeView.startWithText(message, com.sunfusheng.marqueeview.R.anim.anim_bottom_in, com.sunfusheng.marqueeview.R.anim.anim_top_out);
-
+                        } catch (Exception ignored) {
+                            message = "";
                         }
+                        applyNoticeBanner(message);
                     }
 
                     @Override
                     public void Failure(Call<NetData> call, Throwable t) {
-
-                        String message = "";
-                        noticeText = message;
-                        if (headerAdapterRef != null) {
-                            headerAdapterRef.notifyItemChanged(0);
-                        }
-                        viewBinding.marqueeView.startWithText(message);
-                        viewBinding.marqueeView.startWithText(message, com.sunfusheng.marqueeview.R.anim.anim_bottom_in, com.sunfusheng.marqueeview.R.anim.anim_top_out);
-
+                        applyNoticeBanner("");
                     }
                 });
         if (_type == 1 || _type == 3) {
@@ -727,7 +784,8 @@ public class FunConversationFragment extends ConversationBaseFragment {
 
                 @Override
                 public int getItemCount() {
-                    return 1;
+                    // 全部 / 单聊始终显示系统公告；筛选「群聊」时隐藏
+                    return listFilterMode == 2 ? 0 : 1;
                 }
             };
             headerAdapterRef = headerAdapter;

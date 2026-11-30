@@ -120,6 +120,8 @@ public class IMApplication extends MultiDexApplication {
         // temp register for mine
         XKitRouter.registerRouter(RouterConstant.PATH_MINE_INFO_PAGE, MineInfoActivity.class);
         XKitRouter.registerRouter(AccountDetailActivityKey, AccountDetailActivity.class);
+        XKitRouter.registerRouter(com.yaoxin.appbase.net.Constant.ExchangeAccountActivityKey,
+                com.turunsi.yaoxin.main.mine.setting.ExchangeAccountActivity.class);
         XKitRouter.registerRouter(RealName_Router, RealNameSetActivity.class);
         XKitRouter.registerRouter(com.yaoxin.appbase.net.Constant.TeamMemberListActivity_Router, FunTeamMemberListActivity.class);
         XKitRouter.registerRouter(com.yaoxin.appbase.net.Constant.CollectionListActivityKey, CollectionListActivity.class);

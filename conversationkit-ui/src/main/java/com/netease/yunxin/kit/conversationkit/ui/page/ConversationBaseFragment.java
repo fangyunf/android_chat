@@ -65,6 +65,9 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
     private IConversationCallback conversationCallback;
 
     public int _type;
+    /** 消息页筛选：0 全部 / 1 单聊 / 2 群聊（仅 _type==0 或 3 生效） */
+    protected int listFilterMode = 0;
+    protected List<ConversationBean> sourceConversationList = new ArrayList<>();
     private Observer<FetchResult<List<ConversationBean>>> changeObserver;
     private Observer<FetchResult<ConversationBean>> stickObserver;
     private Observer<FetchResult<List<UserInfo>>> userInfoObserver;
@@ -128,6 +131,92 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
         viewModel.fetchConversation();
     }
 
+    /** 切换消息页筛选（全部/单聊/群聊），立即刷新列表。 */
+    public void setListFilterMode(int mode) {
+        if (listFilterMode == mode) {
+            return;
+        }
+        listFilterMode = mode;
+        ArrayList<ConversationBean> tempList = filterConversations(sourceConversationList);
+        conversationList = tempList;
+        onConversationFilterApplied(tempList);
+        if (conversationView != null) {
+            conversationView.setData(tempList);
+        }
+        if (emptyView != null) {
+            emptyView.setVisibility(tempList.isEmpty() ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    protected void onConversationFilterApplied(List<ConversationBean> filtered) {
+        // 子类可刷新筛选角标
+    }
+
+    protected int countUnreadByViewType(int viewType) {
+        int sum = 0;
+        if (sourceConversationList == null) {
+            return 0;
+        }
+        String userid = DataUtil.getUserid();
+        for (ConversationBean bean : sourceConversationList) {
+            if (bean == null || bean.infoData == null) {
+                continue;
+            }
+            if (viewType == 1) {
+                if (bean.viewType != 1) {
+                    continue;
+                }
+                String targetUserId = bean.param instanceof String ? (String) bean.param : null;
+                if (userid != null && userid.equals(targetUserId)) {
+                    continue;
+                }
+            } else if (viewType == 2) {
+                if (bean.viewType != 2) {
+                    continue;
+                }
+            }
+            sum += Math.max(0, bean.infoData.getUnreadCount());
+        }
+        return sum;
+    }
+
+    protected ArrayList<ConversationBean> filterConversations(List<ConversationBean> source) {
+        ArrayList<ConversationBean> tempList = new ArrayList<>();
+        if (source == null) {
+            return tempList;
+        }
+        String userid = DataUtil.getUserid();
+        for (ConversationBean tempBean : source) {
+            if (tempBean == null) {
+                continue;
+            }
+            if (_type == 1) {
+                // 底部「群聊」Tab：仅群
+                if (tempBean.viewType == 2) {
+                    tempList.add(tempBean);
+                }
+            } else if (_type == 0 || _type == 3) {
+                // 消息页：按筛选 mode
+                if (tempBean.viewType == 1) {
+                    if (listFilterMode == 2) {
+                        continue;
+                    }
+                    String targetUserId = tempBean.param instanceof String ? (String) tempBean.param : null;
+                    if (userid != null && userid.equals(targetUserId)) {
+                        continue;
+                    }
+                    tempList.add(tempBean);
+                } else if (tempBean.viewType == 2) {
+                    if (listFilterMode == 1) {
+                        continue;
+                    }
+                    tempList.add(tempBean);
+                }
+            }
+        }
+        return tempList;
+    }
+
     protected void requestMsg() {
         viewModel
                 .getQueryLiveData()
@@ -141,34 +230,11 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
                                     finishLoadData();
                                     return;
                                 }
-                                conversationList = result.getData();
-
-                                ArrayList<ConversationBean> tempList = new ArrayList<>();
-                                if (conversationList != null) {
-                                    for (ConversationBean tempBean : conversationList) {
-                                        if (_type == 1 && tempBean.viewType == 2) {
-                                            tempList.add(tempBean);
-                                        } else if (_type == 0 && tempBean.viewType == 1) {
-                                            String userid = DataUtil.getUserid();
-                                            String targetUserId = (String) tempBean.param;
-                                            if (!userid.equals(targetUserId)) {
-                                                tempList.add(tempBean);
-                                            }
-                                            // tempList.add(tempBean);
-                                        } else if (_type == 3) {
-                                            if (tempBean.viewType == 1) {
-                                                String userid = DataUtil.getUserid();
-                                                String targetUserId = (String) tempBean.param;
-                                                if (!userid.equals(targetUserId)) {
-                                                    tempList.add(tempBean);
-                                                }
-                                            } else if (tempBean.viewType == 2) {
-                                                tempList.add(tempBean);
-                                            }
-                                        }
-                                    }
-                                }
+                                List<ConversationBean> raw = result.getData();
+                                sourceConversationList = raw != null ? new ArrayList<>(raw) : new ArrayList<>();
+                                ArrayList<ConversationBean> tempList = filterConversations(sourceConversationList);
                                 conversationList = tempList;
+                                onConversationFilterApplied(tempList);
                                 finishLoadData();
                                 if (result.getLoadStatus() == LoadStatus.Success) {
                                     conversationView.setData(tempList);
