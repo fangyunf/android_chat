@@ -27,8 +27,7 @@ public class GroupGradeAdapter extends BaseQuickAdapter<GroupInfoBean, QuickView
         // 显示等级名称
         holder.setText(R.id.item_group_grade_name_tv, item.gradeName != null ? item.gradeName : "VIP" + (item.grade - 1));
         // 显示价格
-        // 花财：群升级免费
-        holder.setText(R.id.item_group_grade_price_tv, "免费/永久");
+        holder.setText(R.id.item_group_grade_price_tv, "288元/永久");
         // 显示权益内容
         StringBuilder benefits = getStringBuilder(item);
 

@@ -166,8 +166,8 @@ public class GroupGradeActivity extends BaseActivity {
                     List<GroupInfoBean> filteredList = new ArrayList<>();
                     for (GroupInfoBean item : gradeList) {
                         if (item.grade != 1) {
-                            // 花财：群升级免费
-                            item.price = 0;
+                            // 群升级价格 288 元
+                            item.price = 288;
                             filteredList.add(item);
                         }
                     }
@@ -211,8 +211,7 @@ public class GroupGradeActivity extends BaseActivity {
                             LoadingDialog.dismissDialog();
                         }
                     });
-        // 花财：群升级免费
-        }, "0");
+        }, "288");
         // 显示窗口
         popEnterPassword.showAtLocation(binding.activityGroupGradeBuyBtn,
                 Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, 0); // 设置layout在PopupWindow中显示的位置

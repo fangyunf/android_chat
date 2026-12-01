@@ -32,7 +32,7 @@
             android:padding="15dp"
             android:text="规则说明：\n
 \n每个群默认上限20人，如需继续拉人请升级群组
-\n免费升级至1000人，并赠送15副号
+\n288元升级至1000人，并赠送15副号
 \n升级人数永久生效，解散群后失效"
             android:textColor="#ff000000"
             android:textSize="14sp"
@@ -70,7 +70,7 @@
             android:layout_height="52dp"
             android:background="@drawable/fun_bg_app_theme_color_rounded_26"
             android:gravity="center"
-            android:text="免费升级"
+            android:text="立即升级"
             android:textColor="#ffffffff"
             android:textSize="18sp" />
     </LinearLayout>
