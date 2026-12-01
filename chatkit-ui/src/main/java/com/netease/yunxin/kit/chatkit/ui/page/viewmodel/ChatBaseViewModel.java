@@ -92,6 +92,7 @@ import com.yaoxin.appbase.model.RegisterBean;
 import com.yaoxin.appbase.net.CommonCallback;
 import com.yaoxin.appbase.net.HttpUtil;
 import com.yaoxin.appbase.utils.DataUtil;
+import com.yaoxin.appbase.utils.ExclusiveHelper;
 
 import java.io.File;
 import java.io.IOException;
@@ -1214,21 +1215,21 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
             }
             String attachStr = message1.getAttachStr();
             String content = message1.getContent();
-            if (attachStr != null && attachStr.contains("adminIds")) {
-//                try {
-//                    CustomMsgBean msgBean = new Gson().fromJson(attachStr, CustomMsgBean.class);
-//                    msgBean.result = new Gson().fromJson(msgBean.data, CustomMsgBean.class);
-//                    if (msgBean.type == 21) {
-//                        if (DataUtil.getUserid().equals(msgBean.result.toUserId)
-//                                || DataUtil.getUserid().equals(msgBean.result.fromUserId)
-//                                || msgBean.result.adminIds.contains(DataUtil.getUserid())) {
-//                        } else {
-//                            iterator.remove();
-//                            continue;
-//                        }
-//                    }
-//                } catch (Exception ignored) {
-//                }
+            if (attachStr != null && message1.getSessionType() == SessionTypeEnum.Team) {
+                try {
+                    CustomMsgBean msgBean = new Gson().fromJson(attachStr, CustomMsgBean.class);
+                    if (msgBean != null && msgBean.type == 21) {
+                        if (msgBean.data != null) {
+                            msgBean.result = new Gson().fromJson(msgBean.data, CustomMsgBean.class);
+                        }
+                        if (!ExclusiveHelper.shouldShowExclusiveRedPacket(
+                                message1.getSessionId(), msgBean.result)) {
+                            iterator.remove();
+                            continue;
+                        }
+                    }
+                } catch (Exception ignored) {
+                }
             }
             if (content != null && content.startsWith("{")) {
                 try {

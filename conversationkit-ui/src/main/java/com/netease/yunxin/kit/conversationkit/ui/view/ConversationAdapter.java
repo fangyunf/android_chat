@@ -45,6 +45,8 @@ import java.util.Map;
 public class ConversationAdapter extends RecyclerView.Adapter<BaseViewHolder> {
 
     public int _type;
+    /** 消息页筛选：0全部 / 1单聊 / 2群聊（仅 _type==3 生效） */
+    public int listFilterMode = 0;
     private final String TAG = "ConversationAdapter";
     private IConversationFactory viewHolderFactory = new DefaultViewHolderFactory();
     private final List<ConversationBean> conversationList = new ArrayList<>();
@@ -55,6 +57,38 @@ public class ConversationAdapter extends RecyclerView.Adapter<BaseViewHolder> {
 
     public ConversationAdapter(LinearLayoutManager layoutManager) {
         this.layoutManager = layoutManager;
+    }
+
+    public void setListFilterMode(int mode) {
+        this.listFilterMode = mode;
+    }
+
+    /** 新会话插入时是否应展示在当前筛选下 */
+    private boolean acceptForCurrentFilter(ConversationBean data) {
+        if (data == null) {
+            return false;
+        }
+        if (_type == 1) {
+            return data.viewType == 2;
+        }
+        if (_type == 0) {
+            return data.viewType == 1;
+        }
+        if (_type == 3) {
+            if (data.viewType == 1) {
+                if (listFilterMode == 2) {
+                    return false;
+                }
+                String userid = DataUtil.getUserid();
+                String targetUserId = data.param instanceof String ? (String) data.param : null;
+                return userid == null || !userid.equals(targetUserId);
+            }
+            if (data.viewType == 2) {
+                return listFilterMode != 1;
+            }
+            return false;
+        }
+        return true;
     }
 
     /**
@@ -102,6 +136,9 @@ public class ConversationAdapter extends RecyclerView.Adapter<BaseViewHolder> {
     }
 
     public void update(ConversationBean data) {
+        if (data == null || data.infoData == null) {
+            return;
+        }
         ALog.d(LIB_TAG, TAG, "update" + data.infoData.getContactId());
         int position = layoutManager.findFirstVisibleItemPosition();
         int removeIndex = -1;
@@ -112,6 +149,16 @@ public class ConversationAdapter extends RecyclerView.Adapter<BaseViewHolder> {
             }
         }
         ALog.d(LIB_TAG, TAG, "update, removeIndex:" + removeIndex);
+        // 当前筛选下不应展示：已存在则移除，新到不插入
+        if (!acceptForCurrentFilter(data)) {
+            if (removeIndex > -1) {
+                conversationList.remove(removeIndex);
+                if (isShow) {
+                    notifyItemRemoved(removeIndex);
+                }
+            }
+            return;
+        }
         if (removeIndex > -1) {
             if (!conversationList.get(removeIndex).infoData.isStickTop()) {
                 conversationList.remove(removeIndex);
@@ -129,21 +176,9 @@ public class ConversationAdapter extends RecyclerView.Adapter<BaseViewHolder> {
             }
         } else {
             int insertIndex = searchComparatorIndex(data);
-            if (_type == 1 && data.viewType == 2) {
-                conversationList.add(insertIndex, data);
-                if (isShow) {
-                    notifyItemInserted(insertIndex);
-                }
-            } else if (_type == 0 && data.viewType == 1) {
-                conversationList.add(insertIndex, data);
-                if (isShow) {
-                    notifyItemInserted(insertIndex);
-                }
-            } else if (_type == 3) {
-                conversationList.add(insertIndex, data);
-                if (isShow) {
-                    notifyItemInserted(insertIndex);
-                }
+            conversationList.add(insertIndex, data);
+            if (isShow) {
+                notifyItemInserted(insertIndex);
             }
         }
         layoutManager.scrollToPosition(position);

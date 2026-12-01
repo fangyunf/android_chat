@@ -70,6 +70,12 @@
                     android:layout_height="wrap_content" />
 
                 <include
+                    android:id="@+id/fun_team_setting_group_manager_activity_exclusive_visible"
+                    layout="@layout/view_title_detail_arrow_template"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <include
                     android:id="@+id/fun_team_setting_group_manager_activity_qunzhu_zhuanrang"
                     layout="@layout/view_title_arrow_template"
                     android:layout_width="match_parent"

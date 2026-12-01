@@ -137,6 +137,9 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
             return;
         }
         listFilterMode = mode;
+        if (conversationView != null) {
+            conversationView.setListFilterMode(mode);
+        }
         ArrayList<ConversationBean> tempList = filterConversations(sourceConversationList);
         conversationList = tempList;
         onConversationFilterApplied(tempList);
@@ -146,6 +149,41 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
         if (emptyView != null) {
             emptyView.setVisibility(tempList.isEmpty() ? View.VISIBLE : View.GONE);
         }
+    }
+
+    /** 把实时变更合并进全量源列表，保证切换筛选时数据完整。 */
+    protected void mergeIntoSource(List<ConversationBean> changed) {
+        if (changed == null || changed.isEmpty()) {
+            return;
+        }
+        if (sourceConversationList == null) {
+            sourceConversationList = new ArrayList<>();
+        }
+        for (ConversationBean bean : changed) {
+            if (bean == null) {
+                continue;
+            }
+            int index = -1;
+            for (int i = 0; i < sourceConversationList.size(); i++) {
+                ConversationBean exist = sourceConversationList.get(i);
+                if (exist != null && bean.equals(exist)) {
+                    index = i;
+                    break;
+                }
+            }
+            if (index >= 0) {
+                sourceConversationList.set(index, bean);
+            } else {
+                sourceConversationList.add(bean);
+            }
+        }
+    }
+
+    protected void removeFromSource(List<ConversationBean> removed) {
+        if (sourceConversationList == null || removed == null) {
+            return;
+        }
+        sourceConversationList.removeAll(removed);
     }
 
     protected void onConversationFilterApplied(List<ConversationBean> filtered) {
@@ -400,15 +438,30 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
                     if (conversationView != null) {
                         if (result.getLoadStatus() == LoadStatus.Success) {
                             ALog.d(LIB_TAG, TAG, "ChangeLiveData, Success");
+                            mergeIntoSource(result.getData());
                             conversationView.update(result.getData());
+                            conversationList =
+                                    conversationView.getAdapter() != null
+                                            ? conversationView.getAdapter().optData()
+                                            : conversationList;
+                            onConversationFilterApplied(conversationList);
                         } else if (result.getLoadStatus() == LoadStatus.Finish
                                 && result.getType() == FetchResult.FetchType.Remove) {
                             ALog.d(LIB_TAG, TAG, "DeleteLiveData, Success");
                             if (result.getData() == null || result.getData().size() < 1) {
+                                if (sourceConversationList != null) {
+                                    sourceConversationList.clear();
+                                }
                                 conversationView.removeAll();
                             } else {
+                                removeFromSource(result.getData());
                                 conversationView.remove(result.getData());
                             }
+                            conversationList =
+                                    conversationView.getAdapter() != null
+                                            ? conversationView.getAdapter().optData()
+                                            : conversationList;
+                            onConversationFilterApplied(conversationList);
                         }
                         if (emptyView != null) {
                             if (conversationView.getDataSize() > 0) {
@@ -425,6 +478,11 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
                 result -> {
                     if (result.getLoadStatus() == LoadStatus.Success && conversationView != null) {
                         ALog.d(LIB_TAG, TAG, "StickLiveData, Success");
+                        if (result.getData() != null) {
+                            ArrayList<ConversationBean> one = new ArrayList<>();
+                            one.add(result.getData());
+                            mergeIntoSource(one);
+                        }
                         conversationView.update(result.getData());
                     }
                     doCallback();

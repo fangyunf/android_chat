@@ -46,6 +46,8 @@ public class CustomMsgBean {
 
     //type == 21 专属 || type == 22 个人 || type == 23 群
     public int redpacketType;
+    /** type=530 同步：0/1 专属红包可见 */
+    public int exclusive;
     public String groupId;
     public String groupName;
     public int num;

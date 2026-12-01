@@ -75,6 +75,7 @@ import com.yaoxin.appbase.net.CommonCallback;
 import com.yaoxin.appbase.net.HttpUtil;
 import com.yaoxin.appbase.utils.BaseEvent;
 import com.yaoxin.appbase.utils.DataUtil;
+import com.yaoxin.appbase.utils.ExclusiveHelper;
 import com.yaoxin.appbase.utils.GlideUtil;
 import com.yaoxin.appbase.utils.NumberUtil;
 
@@ -194,6 +195,25 @@ public class FunChatTeamFragment extends FunChatFragment {
               }
             });
 
+    // 兜底同步专属红包可见配置
+    HttpUtil.apiW().group_groupManage(sessionID)
+            .enqueue(new CommonCallback<NetData>() {
+              @Override
+              public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
+                try {
+                  GroupInfoBean manage = new Gson().fromJson(body.data.toString(), GroupInfoBean.class);
+                  if (manage != null) {
+                    ExclusiveHelper.updateExclusive(sessionID, manage.exclusive);
+                  }
+                } catch (Exception ignored) {
+                }
+              }
+
+              @Override
+              public void Failure(Call<NetData> call, Throwable t) {
+              }
+            });
+
     _requestData111();
   }
   protected void _requestData111() {
@@ -208,6 +228,8 @@ public class FunChatTeamFragment extends FunChatFragment {
 
                 Type type = new TypeToken<List<GroupInfoBean>>(){}.getType();
                 List<GroupInfoBean> tempList = new Gson().fromJson(body.data.toString(), type);
+                adminIds.clear();
+                qunzhuId = "";
                 for (GroupInfoBean groupInfoBean : tempList) {
                   if (groupInfoBean.rankState == 1) {
                     qunzhuId = groupInfoBean.userId;

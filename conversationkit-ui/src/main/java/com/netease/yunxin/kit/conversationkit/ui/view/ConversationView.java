@@ -36,8 +36,16 @@ public class ConversationView extends FrameLayout {
   public ConversationAdapter adapter;
 
   public int _type;
+  public int listFilterMode = 0;
   private ILoadListener loadMoreListener;
   private final int LOAD_MORE_DIFF = 5;
+
+  public void setListFilterMode(int mode) {
+    this.listFilterMode = mode;
+    if (adapter != null) {
+      adapter.setListFilterMode(mode);
+    }
+  }
 
   public ConversationView(Context context) {
     super(context);

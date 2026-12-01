@@ -79,6 +79,8 @@ public class RegisterBean {
     public String shutupState;
     public String smsPhone;
     public String nonCollectionState;
+    /** 专属红包全员可见：0 关闭 / 1 开启（invitationGroupConfirmed） */
+    public Integer exclusive;
     public String grade;
 
     public RegisterBean(String param) {

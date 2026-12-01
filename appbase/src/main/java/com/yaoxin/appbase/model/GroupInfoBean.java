@@ -50,6 +50,8 @@ public class GroupInfoBean {
     public int addFriendsState;
     public int shutupState;
     public int nonCollectionState;
+    /** 0：仅群主管理员等可见专属红包；1：全员可见 */
+    public int exclusive;
     public int grade;
     public int groupMemberNum;
     public int price;

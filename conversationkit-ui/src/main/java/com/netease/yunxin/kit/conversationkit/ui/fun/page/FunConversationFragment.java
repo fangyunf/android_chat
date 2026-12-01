@@ -734,6 +734,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
         conversationView = viewBinding.conversationView;
         conversationView._type = _type;
         conversationView.adapter._type = _type;
+        conversationView.setListFilterMode(listFilterMode);
 
         networkErrorView = viewBinding.errorTv;
         emptyView = viewBinding.emptyLayout;

@@ -91,6 +91,7 @@ import com.yaoxin.appbase.model.CustomMsgBean;
 import com.yaoxin.appbase.utils.AppProxy;
 import com.yaoxin.appbase.utils.BaseEvent;
 import com.yaoxin.appbase.utils.DataUtil;
+import com.yaoxin.appbase.utils.ExclusiveHelper;
 
 import org.greenrobot.eventbus.EventBus;
 
@@ -223,6 +224,15 @@ public class IMApplication extends MultiDexApplication {
                                     BaseEvent baseEvent = new BaseEvent("refreshFriendList");
                                     baseEvent.customMsgBean = msgBean;
                                     EventBus.getDefault().post(baseEvent);
+                                } else if (msgBean.type == ExclusiveHelper.TYPE_EXCLUSIVE_SYNC) {
+                                    // 专属红包可见开关同步，不进会话
+                                    String gid = !TextUtils.isEmpty(msgBean.groupId)
+                                            ? msgBean.groupId
+                                            : notification.getSessionId();
+                                    ExclusiveHelper.updateExclusive(gid, msgBean.exclusive);
+                                    BaseEvent baseEvent = new BaseEvent("exclusive_visible_changed");
+                                    baseEvent.customMsgBean = msgBean;
+                                    EventBus.getDefault().post(baseEvent);
                                 }
                             }
                             // 根据需要处理通知内容
@@ -239,19 +249,18 @@ public class IMApplication extends MultiDexApplication {
                 @Override
                 public boolean shouldIgnore(IMMessage message) {
                     if (message.getAttachStr() != null) {
-//                        try {
-//                            CustomMsgBean msgBean = new Gson().fromJson(message.getAttachStr(), CustomMsgBean.class);
-//                            msgBean.result = new Gson().fromJson(msgBean.data, CustomMsgBean.class);
-//                            if (msgBean.type == 21) {
-//                                if (DataUtil.getUserid().equals(msgBean.result.toUserId) || DataUtil.getUserid().equals(msgBean.result.fromUserId) || msgBean.result.adminIds.contains(DataUtil.getUserid())) {
-//                                    return false;
-//                                }
-//                                return true;
-//                            }
-//                            return false;
-//                        } catch (Exception e) {
-//
-//                        }
+                        try {
+                            CustomMsgBean msgBean = new Gson().fromJson(message.getAttachStr(), CustomMsgBean.class);
+                            if (msgBean != null && msgBean.type == 21 && message.getSessionType() == SessionTypeEnum.Team) {
+                                if (msgBean.data != null) {
+                                    msgBean.result = new Gson().fromJson(msgBean.data, CustomMsgBean.class);
+                                }
+                                String groupId = message.getSessionId();
+                                // true=忽略不展示
+                                return !ExclusiveHelper.shouldShowExclusiveRedPacket(groupId, msgBean.result);
+                            }
+                        } catch (Exception ignored) {
+                        }
                     }
 
                     if (message.getContent() != null && message.getContent().startsWith("{")) {

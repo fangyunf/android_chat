@@ -4,34 +4,23 @@
 
 package com.netease.yunxin.kit.teamkit.ui.fun.activity;
 
-import static com.netease.yunxin.kit.corekit.im.utils.RouterConstant.KEY_TEAM_ID;
-import static com.netease.yunxin.kit.corekit.im.utils.RouterConstant.REQUEST_CONTACT_SELECTOR_KEY;
-
 import android.content.Intent;
-import android.net.Uri;
 import android.os.Bundle;
-import android.text.TextUtils;
 import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
-import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.recyclerview.widget.LinearLayoutManager;
 
-import com.chad.library.adapter4.BaseQuickAdapter;
 import com.google.gson.Gson;
 import com.netease.nimlib.sdk.msg.constant.SessionTypeEnum;
-import com.netease.nimlib.sdk.msg.model.StickTopSessionInfo;
-import com.netease.yunxin.kit.chatkit.repo.ConversationRepo;
+import com.netease.nimlib.sdk.msg.model.CustomNotification;
+import com.netease.nimlib.sdk.msg.model.CustomNotificationConfig;
+import com.netease.yunxin.kit.chatkit.repo.ChatRepo;
 import com.netease.yunxin.kit.common.ui.dialog.ChoiceListener;
 import com.netease.yunxin.kit.common.ui.dialog.CommonChoiceDialog;
-import com.netease.yunxin.kit.corekit.im.provider.FetchCallback;
 import com.netease.yunxin.kit.corekit.im.utils.RouterConstant;
 import com.netease.yunxin.kit.corekit.route.XKitRouter;
 import com.netease.yunxin.kit.teamkit.ui.databinding.FunTeamSettingGroupManagerActivityBinding;
-import com.netease.yunxin.kit.teamkit.ui.databinding.FunTeamSettingNewActivityBinding;
-import com.netease.yunxin.kit.teamkit.ui.fun.activity.adapter.TeamSettingUserInfoAdapter;
 import com.yaoxin.appbase.activity.BaseActivity;
 import com.yaoxin.appbase.model.GroupInfoBean;
 import com.yaoxin.appbase.model.NetData;
@@ -39,16 +28,15 @@ import com.yaoxin.appbase.model.RegisterBean;
 import com.yaoxin.appbase.net.CommonCallback;
 import com.yaoxin.appbase.net.HttpUtil;
 import com.yaoxin.appbase.utils.BaseEvent;
-import com.yaoxin.appbase.utils.DataUtil;
-import com.yaoxin.appbase.utils.GlideUtil;
+import com.yaoxin.appbase.utils.ExclusiveHelper;
 import com.yaoxin.appbase.utils.StatusBarUtils;
 import com.yaoxin.appbase.utils.ToastUtils;
 
 import org.greenrobot.eventbus.EventBus;
+import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -62,7 +50,6 @@ public class FunTeamSetting_GroupManagerActivity extends BaseActivity implements
     String groupId;
     int rankState;
     GroupInfoBean groupInfoBean = new GroupInfoBean();
-    TeamSettingUserInfoAdapter adapter;// = new TeamSettingUserInfoAdapter(true, new ArrayList<>());
 
     protected ActivityResultLauncher<Intent> launcher;
 
@@ -116,6 +103,9 @@ public class FunTeamSetting_GroupManagerActivity extends BaseActivity implements
         binding.funTeamSettingGroupManagerActivityJinzhiLingquGouwuquan.viewTitleDetailArrowTemplateDetailTv.setText("开启后，成员均无法领取红包");
         binding.funTeamSettingGroupManagerActivityJinzhiLingquGouwuquan.viewTitleDetailArrowTemplateSwitch.setOnClickListener(this);
 
+        binding.funTeamSettingGroupManagerActivityExclusiveVisible.viewTitleDetailArrowTemplateTitleTv.setText("专属红包全员可见");
+        binding.funTeamSettingGroupManagerActivityExclusiveVisible.viewTitleDetailArrowTemplateDetailTv.setText("开启后所有人可见未领取专属红包；关闭后仅群主和管理员可见");
+        binding.funTeamSettingGroupManagerActivityExclusiveVisible.viewTitleDetailArrowTemplateSwitch.setOnClickListener(this);
 
         binding.funTeamSettingGroupManagerActivityQunchengyuanBaohu.viewTitleDetailArrowTemplateTitleTv.setText("群成员保护模式");
         binding.funTeamSettingGroupManagerActivityQunchengyuanBaohu.viewTitleDetailArrowTemplateDetailTv.setText("开启后，普通成员无法查看资料");
@@ -149,6 +139,7 @@ public class FunTeamSetting_GroupManagerActivity extends BaseActivity implements
                     public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
 
                         groupInfoBean = new Gson().fromJson(body.data.toString(), GroupInfoBean.class);
+                        ExclusiveHelper.updateExclusive(groupId, groupInfoBean.exclusive);
                         updateUI();
                     }
 
@@ -165,6 +156,8 @@ public class FunTeamSetting_GroupManagerActivity extends BaseActivity implements
         binding.funTeamSettingGroupManagerActivityChengyuanJinyan.viewTitleDetailArrowTemplateSwitch.setSelected(groupInfoBean.shutupState == 0);
         binding.funTeamSettingGroupManagerActivityJinzhiLingquGouwuquan.viewTitleDetailArrowTemplateSwitch.setSelected(groupInfoBean.nonCollectionState == 0);
         binding.funTeamSettingGroupManagerActivityQunchengyuanBaohu.viewTitleDetailArrowTemplateSwitch.setSelected(groupInfoBean.addFriendsState == 0);
+        // exclusive=1 全员可见 → 开关开
+        binding.funTeamSettingGroupManagerActivityExclusiveVisible.viewTitleDetailArrowTemplateSwitch.setSelected(groupInfoBean.exclusive == 1);
 
     }
 
@@ -181,6 +174,8 @@ public class FunTeamSetting_GroupManagerActivity extends BaseActivity implements
             doOptWithType(2);
         } else if (view == binding.funTeamSettingGroupManagerActivityQunchengyuanBaohu.viewTitleDetailArrowTemplateSwitch) {
             doOptWithType(3);
+        } else if (view == binding.funTeamSettingGroupManagerActivityExclusiveVisible.viewTitleDetailArrowTemplateSwitch) {
+            doOptWithType(4);
         } else if (view == binding.funTeamSettingGroupManagerActivityJiesanTv) {
             CommonChoiceDialog dialog = new CommonChoiceDialog();
             dialog
@@ -341,6 +336,14 @@ public class FunTeamSetting_GroupManagerActivity extends BaseActivity implements
         if (type == 3) {
             bean.addFriendsState = binding.funTeamSettingGroupManagerActivityQunchengyuanBaohu.viewTitleDetailArrowTemplateSwitch.isSelected() ? "1" : "0";
         }
+        final int nextExclusive;
+        if (type == 4) {
+            // 当前开→关传 0；当前关→开传 1
+            nextExclusive = binding.funTeamSettingGroupManagerActivityExclusiveVisible.viewTitleDetailArrowTemplateSwitch.isSelected() ? 0 : 1;
+            bean.exclusive = nextExclusive;
+        } else {
+            nextExclusive = -1;
+        }
 
         HttpUtil.apiW().groupMember_invitationGroupConfirmed(bean)
                 .enqueue(new CommonCallback<NetData>() {
@@ -360,6 +363,12 @@ public class FunTeamSetting_GroupManagerActivity extends BaseActivity implements
                         if (type == 3) {
                             binding.funTeamSettingGroupManagerActivityQunchengyuanBaohu.viewTitleDetailArrowTemplateSwitch.setSelected(!binding.funTeamSettingGroupManagerActivityQunchengyuanBaohu.viewTitleDetailArrowTemplateSwitch.isSelected());
                         }
+                        if (type == 4) {
+                            groupInfoBean.exclusive = nextExclusive;
+                            ExclusiveHelper.updateExclusive(groupId, nextExclusive);
+                            binding.funTeamSettingGroupManagerActivityExclusiveVisible.viewTitleDetailArrowTemplateSwitch.setSelected(nextExclusive == 1);
+                            sendExclusiveCustomNotification(nextExclusive);
+                        }
                     }
 
                     @Override
@@ -367,6 +376,27 @@ public class FunTeamSetting_GroupManagerActivity extends BaseActivity implements
 
                     }
                 });
+    }
+
+    /** 开关成功后发 type=530，同步各端 exclusive，不进会话、不推送 */
+    private void sendExclusiveCustomNotification(int exclusive) {
+        try {
+            CustomNotification command = new CustomNotification();
+            command.setSessionId(groupId);
+            command.setSessionType(SessionTypeEnum.Team);
+            command.setSendToOnlineUserOnly(false);
+            CustomNotificationConfig config = new CustomNotificationConfig();
+            config.enablePush = false;
+            config.enableUnreadCount = false;
+            command.setConfig(config);
+            JSONObject json = new JSONObject();
+            json.put("type", ExclusiveHelper.TYPE_EXCLUSIVE_SYNC);
+            json.put("groupId", groupId);
+            json.put("exclusive", exclusive);
+            command.setContent(json.toString());
+            ChatRepo.sendCustomNotification(command);
+        } catch (Exception ignored) {
+        }
     }
 
 }
