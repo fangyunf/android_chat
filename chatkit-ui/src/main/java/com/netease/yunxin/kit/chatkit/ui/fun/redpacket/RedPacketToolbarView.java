@@ -36,6 +36,7 @@ public class RedPacketToolbarView extends FrameLayout {
     private TextView btnExclusive;
     private TextView btnLucky;
     private TextView btnSend;
+    private TextView btnComp;
     private ImageView btnSetting;
     private ImageView btnClose;
 
@@ -60,15 +61,21 @@ public class RedPacketToolbarView extends FrameLayout {
         btnExclusive = findViewById(R.id.red_packet_btn_exclusive);
         btnLucky = findViewById(R.id.red_packet_btn_lucky);
         btnSend = findViewById(R.id.red_packet_btn_send);
+        btnComp = findViewById(R.id.red_packet_btn_comp);
         btnSetting = findViewById(R.id.red_packet_btn_setting);
         btnClose = findViewById(R.id.red_packet_btn_close);
 
         btnExclusive.setOnClickListener(v -> onExclusiveClick());
         btnLucky.setOnClickListener(v -> onLuckyClick());
         btnSend.setOnClickListener(v -> onSendClick());
+        btnComp.setOnClickListener(v -> onCompClick());
         btnSetting.setOnClickListener(v -> RedPacketSettingActivity.start(getContext()));
         btnClose.setOnClickListener(v -> setExpanded(false));
         collapsedLayout.setOnClickListener(v -> setExpanded(true));
+
+        if (!RedPacketFeature.AUTO_COMPENSATION) {
+            btnComp.setVisibility(GONE);
+        }
 
         View.OnTouchListener dragListener = this::handleDragTouch;
         expandedLayout.setOnTouchListener(dragListener);
@@ -77,6 +84,7 @@ public class RedPacketToolbarView extends FrameLayout {
         btnExclusive.setOnTouchListener(dragListener);
         btnLucky.setOnTouchListener(dragListener);
         btnSend.setOnTouchListener(dragListener);
+        btnComp.setOnTouchListener(dragListener);
         btnSetting.setOnTouchListener(dragListener);
         btnClose.setOnTouchListener(dragListener);
 
@@ -188,6 +196,23 @@ public class RedPacketToolbarView extends FrameLayout {
         refreshState();
     }
 
+    private void onCompClick() {
+        if (!ensureAuth()) {
+            return;
+        }
+        if (!manager.getConfig().isAutoCompensation()) {
+            ToastUtils.toastMsg("请先去设置开启自动赔付");
+            return;
+        }
+        String pwd = manager.getConfig().getCompensationPassword();
+        if (pwd == null || pwd.length() != 6) {
+            ToastUtils.toastMsg("请先去设置赔付密码");
+            return;
+        }
+        manager.toggleCompensation(groupId);
+        refreshState();
+    }
+
     private void refreshState() {
         setTextActive(btnExclusive, manager.isGrabExclusiveActive(),
                 "#A855E0", R.drawable.bg_auto_btn_exclusive);
@@ -200,6 +225,8 @@ public class RedPacketToolbarView extends FrameLayout {
             btnSend.setText("发");
             setTextActive(btnSend, false, "#C9A227", R.drawable.bg_auto_btn_send);
         }
+        setTextActive(btnComp, manager.isCompensationArmed(groupId),
+                "#2F80ED", R.drawable.bg_auto_btn_lucky);
         btnSetting.setImageResource(R.drawable.ic_auto_setting);
         btnSetting.setBackgroundResource(R.drawable.bg_auto_btn_idle);
         btnClose.setImageResource(R.drawable.ic_auto_collapse);

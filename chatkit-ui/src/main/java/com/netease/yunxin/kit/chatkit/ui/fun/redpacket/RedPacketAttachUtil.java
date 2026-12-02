@@ -44,6 +44,12 @@ public final class RedPacketAttachUtil {
             parsed.toUserId = firstNonEmpty(inner.toUserId, outer.toUserId);
             parsed.fromUserId = firstNonEmpty(inner.fromUserId, outer.fromUserId, message.getFromAccount());
             parsed.createTime = firstNonEmpty(inner.createTime, outer.createTime);
+            parsed.title = firstNonEmpty(inner.title, outer.title);
+            parsed.sendName = firstNonEmpty(inner.sendName, outer.sendName);
+            parsed.amountCents = parseLong(firstNonEmpty(inner.amount, outer.amount, inner.sendAmount));
+            parsed.totalNum = parseInt(firstNonEmpty(inner.totalNum, outer.totalNum,
+                    inner.num > 0 ? String.valueOf(inner.num) : null,
+                    outer.num > 0 ? String.valueOf(outer.num) : null));
             parsed.claimed = isClaimedByMe(message);
             return parsed;
         } catch (Exception ignored) {
@@ -73,6 +79,32 @@ public final class RedPacketAttachUtil {
         return "";
     }
 
+    private static long parseLong(String s) {
+        if (TextUtils.isEmpty(s)) {
+            return 0;
+        }
+        try {
+            return Long.parseLong(s.trim());
+        } catch (Exception e) {
+            try {
+                return Math.round(Double.parseDouble(s.trim()) * 100);
+            } catch (Exception ignored) {
+                return 0;
+            }
+        }
+    }
+
+    private static int parseInt(String s) {
+        if (TextUtils.isEmpty(s)) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(s.trim());
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
     public static class ParsedRedPacket {
         public int type;
         public IMMessage message;
@@ -80,6 +112,11 @@ public final class RedPacketAttachUtil {
         public String toUserId;
         public String fromUserId;
         public String createTime;
+        public String title;
+        public String sendName;
+        /** 红包面额（分） */
+        public long amountCents;
+        public int totalNum;
         public boolean claimed;
     }
 }

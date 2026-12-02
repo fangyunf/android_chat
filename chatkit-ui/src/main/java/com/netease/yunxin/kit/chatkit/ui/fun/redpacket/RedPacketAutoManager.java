@@ -57,6 +57,7 @@ public class RedPacketAutoManager {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private Handler sendHandler;
     private final RedPacketAutoConfig config = new RedPacketAutoConfig();
+    private final CompensationEngine compensationEngine = new CompensationEngine(config);
     private final LinkedHashSet<String> grabbedIds = new LinkedHashSet<>();
     private final Set<String> grabbingIds = new HashSet<>();
     private final Gson gson = new Gson();
@@ -144,6 +145,27 @@ public class RedPacketAutoManager {
 
     public boolean isGrabLuckyActive() {
         return grabLuckyActive;
+    }
+
+    public boolean isCompensationArmed(String groupId) {
+        return config.isCompensationArmed(groupId);
+    }
+
+    public boolean toggleCompensation(String groupId) {
+        if (!com.netease.yunxin.kit.chatkit.ui.fun.auth.AuthHelper.canUse()) {
+            return false;
+        }
+        if (!RedPacketFeature.AUTO_COMPENSATION || !config.isAutoCompensation()) {
+            return false;
+        }
+        if (TextUtils.isEmpty(config.getCompensationPassword())
+                || config.getCompensationPassword().length() != 6) {
+            return false;
+        }
+        boolean next = !config.isCompensationArmed(groupId);
+        config.setCompensationArmed(groupId, next);
+        notifyStateChanged();
+        return next;
     }
 
     public void setChatInterfaceVisible(boolean visible, String sessionId) {
@@ -423,15 +445,23 @@ public class RedPacketAutoManager {
                 }
                 markGrabbed(parsed.redpacketId);
                 markMessageClaimed(parsed.message);
-                if (exclusive) {
-                    long amount = 0;
-                    if (result != null && !TextUtils.isEmpty(result.reciveAmount)) {
-                        try {
-                            amount = Long.parseLong(result.reciveAmount);
-                        } catch (Exception ignored) {
-                        }
+                long amount = 0;
+                if (result != null && !TextUtils.isEmpty(result.reciveAmount)) {
+                    try {
+                        amount = Long.parseLong(result.reciveAmount);
+                    } catch (Exception ignored) {
                     }
-                    VoiceAnnouncer.get().announceExclusive(amount);
+                }
+                // WAV 播报：专属 lingzhuanshu / 拼手气 qiangdao
+                if (amount > 0) {
+                    int kind = exclusive
+                            ? VoiceAnnouncer.KIND_EXCLUSIVE
+                            : VoiceAnnouncer.KIND_LUCKY;
+                    VoiceAnnouncer.get().announce(kind, amount);
+                }
+                if (!exclusive) {
+                    String gid = parsed.message != null ? parsed.message.getSessionId() : activeSessionId;
+                    compensationEngine.onGrabSuccess(parsed, gid, amount);
                 }
                 queueClaimRefresh(parsed.message.getUuid());
             }

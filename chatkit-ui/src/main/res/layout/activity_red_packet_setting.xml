@@ -90,6 +90,31 @@
                     android:background="@color/color_white"
                     android:visibility="invisible" />
             </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/red_packet_tab_comp_wrap"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:gravity="center"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/red_packet_tab_comp"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="赔付"
+                    android:textColor="#CCFFFFFF"
+                    android:textSize="16sp" />
+
+                <View
+                    android:id="@+id/red_packet_tab_comp_indicator"
+                    android:layout_width="36dp"
+                    android:layout_height="2dp"
+                    android:layout_marginTop="4dp"
+                    android:background="@color/color_white"
+                    android:visibility="invisible" />
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
@@ -311,6 +336,243 @@
                         app:thumbTint="@color/color_white"
                         app:trackTint="@color/red_packet_setting_switch_track" />
                 </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/red_packet_comp_panel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/red_packet_setting_row_height"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="自动赔付"
+                        android:textColor="@color/color_333333"
+                        android:textSize="15sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/red_packet_comp_auto_sw"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:thumbTint="@color/color_white"
+                        app:trackTint="@color/red_packet_setting_switch_track" />
+                </LinearLayout>
+
+                <View style="@style/RedPacketSettingDivider" />
+
+                <LinearLayout
+                    style="@style/RedPacketSettingRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/red_packet_setting_row_height">
+
+                    <TextView
+                        style="@style/RedPacketSettingLabel"
+                        android:text="赔付密码" />
+
+                    <View style="@style/RedPacketSettingSpacer" />
+
+                    <EditText
+                        android:id="@+id/red_packet_comp_pwd_et"
+                        style="@style/RedPacketSettingInput"
+                        android:hint="6位支付密码"
+                        android:inputType="numberPassword"
+                        android:maxLength="6" />
+                </LinearLayout>
+
+                <View style="@style/RedPacketSettingDivider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/red_packet_setting_row_height"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="赔付祝福语隐藏"
+                        android:textColor="@color/color_333333"
+                        android:textSize="15sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/red_packet_comp_hide_bless_sw"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:thumbTint="@color/color_white"
+                        app:trackTint="@color/red_packet_setting_switch_track" />
+                </LinearLayout>
+
+                <View style="@style/RedPacketSettingDivider" />
+
+                <LinearLayout
+                    style="@style/RedPacketSettingRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/red_packet_setting_row_height">
+
+                    <TextView
+                        style="@style/RedPacketSettingLabel"
+                        android:text="赔付延迟(秒)" />
+
+                    <View style="@style/RedPacketSettingSpacer" />
+
+                    <EditText
+                        android:id="@+id/red_packet_comp_delay_et"
+                        style="@style/RedPacketSettingInput"
+                        android:hint="0"
+                        android:inputType="number" />
+                </LinearLayout>
+
+                <View style="@style/RedPacketSettingDivider" />
+
+                <LinearLayout
+                    style="@style/RedPacketSettingRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/red_packet_setting_row_height">
+
+                    <TextView
+                        style="@style/RedPacketSettingLabel"
+                        android:text="红包记忆时间" />
+
+                    <View style="@style/RedPacketSettingSpacer" />
+
+                    <EditText
+                        android:id="@+id/red_packet_comp_memory_et"
+                        style="@style/RedPacketSettingInput"
+                        android:hint="秒"
+                        android:inputType="number" />
+                </LinearLayout>
+
+                <View style="@style/RedPacketSettingDivider" />
+
+                <LinearLayout
+                    style="@style/RedPacketSettingRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/red_packet_setting_row_height">
+
+                    <TextView
+                        style="@style/RedPacketSettingLabel"
+                        android:text="不赔金额以上" />
+
+                    <View style="@style/RedPacketSettingSpacer" />
+
+                    <EditText
+                        android:id="@+id/red_packet_comp_skip_above_et"
+                        style="@style/RedPacketSettingInput"
+                        android:hint="元"
+                        android:inputType="numberDecimal" />
+                </LinearLayout>
+
+                <View style="@style/RedPacketSettingDivider" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/red_packet_setting_row_height"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:paddingStart="16dp"
+                    android:paddingEnd="16dp">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="红包标题全雷值"
+                        android:textColor="@color/color_333333"
+                        android:textSize="15sp" />
+
+                    <androidx.appcompat.widget.SwitchCompat
+                        android:id="@+id/red_packet_comp_title_all_mine_sw"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        app:thumbTint="@color/color_white"
+                        app:trackTint="@color/red_packet_setting_switch_track" />
+                </LinearLayout>
+
+                <View style="@style/RedPacketSettingDivider" />
+
+                <LinearLayout
+                    style="@style/RedPacketSettingRow"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/red_packet_setting_row_height">
+
+                    <TextView
+                        style="@style/RedPacketSettingLabel"
+                        android:text="不赔包个数" />
+
+                    <View style="@style/RedPacketSettingSpacer" />
+
+                    <EditText
+                        android:id="@+id/red_packet_comp_skip_pkt_et"
+                        style="@style/RedPacketSettingInput"
+                        android:hint="如 5/6"
+                        android:inputType="text" />
+                </LinearLayout>
+
+                <View style="@style/RedPacketSettingDivider" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:text="九宫格倍数（空=1倍）"
+                    android:textColor="@color/color_333333"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <HorizontalScrollView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:overScrollMode="never"
+                    android:padding="8dp">
+
+                    <LinearLayout
+                        android:id="@+id/red_packet_comp_grid_ll"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical" />
+                </HorizontalScrollView>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:paddingStart="16dp"
+                    android:paddingTop="12dp"
+                    android:paddingEnd="16dp"
+                    android:text="打折（左=本金命中，右=折后本金）"
+                    android:textColor="@color/color_333333"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:id="@+id/red_packet_comp_discount_ll"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="8dp" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="16dp"
+                    android:text="说明：\n1.默认按「金额+分隔+雷」或「金额+雷」拆雷\n2.开「全雷值」后标题数字整段都是雷\n3.群内点悬浮球「赔」武装后才会自动赔付\n4.记忆时间：未齐雷超时则放弃；0=不限制"
+                    android:textColor="#888888"
+                    android:textSize="12sp" />
             </LinearLayout>
 
             <TextView
