@@ -114,8 +114,8 @@ public class BuyGroupFeatureActivity extends BaseActivity implements View.OnClic
 //                        }
                         ArrayList<GroupInfoBean> tempArr = new ArrayList<>();
                         if (tempList.size() > 1 ) {
-                            // 群升级价格 288 元
-                            tempList.get(1).price = 288;
+                            // 群升级价格 88 元
+                            tempList.get(1).price = 88;
                             tempList.get(1).isSelected = true;
                             tempArr.add(tempList.get(1));
                             adapter.setItems(tempArr);
@@ -144,7 +144,7 @@ public class BuyGroupFeatureActivity extends BaseActivity implements View.OnClic
             _updateUI();
         } else if (v == binding.activityBuyGroupFeatureBuyTv) {
             int grade = -1;
-            String moneyStr = "288";
+            String moneyStr = "88";
             for (GroupInfoBean tempBean :adapter.getItems()) {
                 if (tempBean.isSelected) {
                     grade = tempBean.grade;

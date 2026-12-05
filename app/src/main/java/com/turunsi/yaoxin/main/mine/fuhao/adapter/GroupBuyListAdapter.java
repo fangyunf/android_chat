@@ -21,9 +21,9 @@ public class GroupBuyListAdapter extends BaseQuickAdapter<GroupInfoBean, QuickVi
     @Override
     protected void onBindViewHolder(@NonNull QuickViewHolder quickViewHolder, int i, @Nullable GroupInfoBean bean) {
         int memberNum = bean.groupMemberNum > 0 ? bean.groupMemberNum : 1000;
-        quickViewHolder.setText(R.id.cell_buy_group_feature_money_tv, "288元")
+        quickViewHolder.setText(R.id.cell_buy_group_feature_money_tv, "88元")
                 .setText(R.id.cell_buy_group_feature_detail_tv,
-                        "升级至" + memberNum + "人群，赠送15副号");
+                        "升级至" + memberNum + "人群");
         if (bean.groupMemberNum == -1) {
             quickViewHolder
                     .setText(R.id.cell_buy_group_feature_detail_tv, "不限制人数");
