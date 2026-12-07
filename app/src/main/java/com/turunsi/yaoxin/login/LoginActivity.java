@@ -144,15 +144,11 @@ public class LoginActivity extends BaseActivity implements View.OnClickListener 
     }
 
     private void setupRegisterText() {
-        String text = "没有账号？现在去注册账号";
+        String text = "去注册";
         SpannableString spannableString = new SpannableString(text);
-        int start = text.indexOf("现在去注册账号");
-        if (start >= 0) {
-            int end = text.length();
-            spannableString.setSpan(
-                    new ForegroundColorSpan(ContextCompat.getColor(this, com.yaoxin.appbase.R.color.app_theme_color)),
-                    start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
+        spannableString.setSpan(
+                new ForegroundColorSpan(ContextCompat.getColor(this, com.yaoxin.appbase.R.color.app_theme_color)),
+                0, text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         binding.activityLoginRegisterTv.setText(spannableString);
     }
 
@@ -200,7 +196,11 @@ public class LoginActivity extends BaseActivity implements View.OnClickListener 
         if (type == 0) {
             binding.activityLoginTf2.getRoot().setVisibility(View.GONE);
             binding.activityLoginLoginTv.setText("登录");
-            binding.activityLoginTitleTv.setText("欢迎回来");
+            binding.activityLoginTitleTv.setText("橙信");
+            if (binding.tvTip != null) {
+                binding.tvTip.setVisibility(View.VISIBLE);
+                binding.tvTip.setText("登录后继续畅聊");
+            }
             binding.activityLoginForgetTv.setText("忘记密码？");
             binding.activityLoginForgetTv.setVisibility(View.VISIBLE);
             binding.activityLoginRegisterTv.setVisibility(View.VISIBLE);
@@ -210,6 +210,9 @@ public class LoginActivity extends BaseActivity implements View.OnClickListener 
             binding.activityLoginTf2.viewTitleTfCountCaptcha.setVisibility(View.VISIBLE);
             binding.activityLoginLoginTv.setText("注册");
             binding.activityLoginTitleTv.setText("注册");
+            if (binding.tvTip != null) {
+                binding.tvTip.setVisibility(View.GONE);
+            }
             binding.activityLoginRegisterTv.setText("已有账号，去登录");
             binding.activityLoginRegisterTv.setVisibility(View.VISIBLE);
             binding.activityLoginForgetTv.setVisibility(View.GONE);
@@ -218,6 +221,9 @@ public class LoginActivity extends BaseActivity implements View.OnClickListener 
             binding.activityLoginTf2.viewTitleTfCountCaptcha.setVisibility(View.VISIBLE);
             binding.activityLoginLoginTv.setText("找回密码");
             binding.activityLoginTitleTv.setText("找回密码");
+            if (binding.tvTip != null) {
+                binding.tvTip.setVisibility(View.GONE);
+            }
             binding.activityLoginRegisterTv.setText("已有账号，去登录");
             binding.activityLoginRegisterTv.setVisibility(View.VISIBLE);
             binding.activityLoginForgetTv.setVisibility(View.GONE);

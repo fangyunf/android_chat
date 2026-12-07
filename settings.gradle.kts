@@ -36,7 +36,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "yuyue"
+rootProject.name = "chenxin"
 include(":app")
 include(":conversationkit-ui")
 include(":teamkit-ui")

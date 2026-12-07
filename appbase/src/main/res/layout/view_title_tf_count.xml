@@ -4,11 +4,11 @@
     android:id="@+id/view_round_tf_ll"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="20dp"
-    android:background="@drawable/bg_white_rounded_10"
+    android:layout_marginHorizontal="0dp"
+    android:background="@drawable/bg_login_input_stroke"
     android:gravity="center_vertical"
     android:orientation="vertical"
-    android:paddingHorizontal="20dp">
+    android:paddingHorizontal="16dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -60,11 +60,5 @@
             android:textSize="12sp"
             android:visibility="gone" />
     </LinearLayout>
-
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@color/color_F2F2F2" />
-
 
 </LinearLayout>

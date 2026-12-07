@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深青 → 橙雾 → #F7F4F1 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient
+        android:angle="270"
+        android:centerColor="#FFE6D1"
+        android:endColor="#F7F4F1"
+        android:startColor="#0C3D4D"
+        android:type="linear" />
+</shape>

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_changsheng_page_gradient">
+    android:background="@drawable/bg_wallet_page_gradient">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -69,21 +69,6 @@
                             android:textStyle="bold" />
                     </LinearLayout>
 
-                    <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginEnd="52dp"
-                        android:layout_marginTop="2dp"
-                        android:src="@mipmap/icn_wallet_deco_coin" />
-
-                    <ImageView
-                        android:layout_width="48dp"
-                        android:layout_height="48dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_marginTop="6dp"
-                        android:src="@mipmap/icn_wallet_balance_heart" />
-
                     <TextView
                         android:id="@+id/activity_mine_purse_index_tixian_tv"
                         android:layout_width="wrap_content"
@@ -97,7 +82,6 @@
                         android:textColor="@color/white"
                         android:textSize="14sp" />
 
-                    <!-- 兼容旧充值按钮 id，隐藏 -->
                     <TextView
                         android:id="@+id/activity_mine_purse_index_recharge_tv"
                         android:layout_width="0dp"
@@ -111,278 +95,160 @@
                         android:visibility="gone" />
                 </RelativeLayout>
 
-                <!-- 2×3 独立白卡宫格 -->
+                <!-- 单列入口列表 -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
-                    android:orientation="vertical">
+                    android:background="@drawable/bg_white_rounded_16"
+                    android:orientation="vertical"
+                    android:paddingVertical="4dp">
 
-                    <LinearLayout
+                    <RelativeLayout
+                        android:id="@+id/activity_mine_purse_grid_recharge"
                         android:layout_width="match_parent"
-                        android:layout_height="110dp"
-                        android:orientation="horizontal">
+                        android:layout_height="64dp"
+                        android:paddingHorizontal="16dp">
 
-                        <RelativeLayout
-                            android:id="@+id/activity_mine_purse_grid_recharge"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_white_rounded_16"
-                            android:padding="14dp">
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:src="@mipmap/icn_wallet_grid_recharge" />
 
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentTop="true"
-                                android:orientation="vertical"
-                                android:paddingEnd="40dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="60dp"
+                            android:text="充值中心"
+                            android:textColor="@color/changsheng_text_main"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="充值中心"
-                                    android:textColor="@color/changsheng_text_main"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:text="立即充值"
-                                    android:textColor="@color/changsheng_text_sub"
-                                    android:textSize="12sp" />
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:layout_alignParentEnd="true"
-                                android:layout_alignParentBottom="true"
-                                android:src="@mipmap/icn_wallet_grid_recharge" />
-                        </RelativeLayout>
-
-                        <RelativeLayout
-                            android:id="@+id/activity_mine_purse_index_hbjl"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_white_rounded_16"
-                            android:padding="14dp">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentTop="true"
-                                android:orientation="vertical"
-                                android:paddingEnd="40dp">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="红包记录"
-                                    android:textColor="@color/changsheng_text_main"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:text="查看红包记录"
-                                    android:textColor="@color/changsheng_text_sub"
-                                    android:textSize="12sp" />
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:layout_alignParentEnd="true"
-                                android:layout_alignParentBottom="true"
-                                android:src="@mipmap/icn_wallet_grid_redpacket" />
-                        </RelativeLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
+                    <RelativeLayout
+                        android:id="@+id/activity_mine_purse_index_hbjl"
                         android:layout_width="match_parent"
-                        android:layout_height="110dp"
-                        android:layout_marginTop="12dp"
-                        android:orientation="horizontal">
+                        android:layout_height="64dp"
+                        android:paddingHorizontal="16dp">
 
-                        <RelativeLayout
-                            android:id="@+id/activity_mine_purse_index_lqmx"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_white_rounded_16"
-                            android:padding="14dp">
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:src="@mipmap/icn_wallet_grid_redpacket" />
 
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentTop="true"
-                                android:orientation="vertical"
-                                android:paddingEnd="40dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="60dp"
+                            android:text="红包记录"
+                            android:textColor="@color/changsheng_text_main"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="账单明细"
-                                    android:textColor="@color/changsheng_text_main"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:text="查看账单明细"
-                                    android:textColor="@color/changsheng_text_sub"
-                                    android:textSize="12sp" />
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:layout_alignParentEnd="true"
-                                android:layout_alignParentBottom="true"
-                                android:src="@mipmap/icn_wallet_grid_billing" />
-                        </RelativeLayout>
-
-                        <RelativeLayout
-                            android:id="@+id/activity_mine_purse_grid_pay_pwd"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_white_rounded_16"
-                            android:padding="14dp">
-
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentTop="true"
-                                android:orientation="vertical"
-                                android:paddingEnd="40dp">
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="支付密码"
-                                    android:textColor="@color/changsheng_text_main"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
-
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:text="设置密码"
-                                    android:textColor="@color/changsheng_text_sub"
-                                    android:textSize="12sp" />
-                            </LinearLayout>
-
-                            <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:layout_alignParentEnd="true"
-                                android:layout_alignParentBottom="true"
-                                android:src="@mipmap/icn_wallet_grid_password" />
-                        </RelativeLayout>
-                    </LinearLayout>
-
-                    <LinearLayout
+                    <RelativeLayout
+                        android:id="@+id/activity_mine_purse_index_lqmx"
                         android:layout_width="match_parent"
-                        android:layout_height="110dp"
-                        android:layout_marginTop="12dp"
-                        android:orientation="horizontal">
+                        android:layout_height="64dp"
+                        android:paddingHorizontal="16dp">
 
-                        <RelativeLayout
-                            android:id="@+id/activity_mine_purse_index_bdzfb"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_white_rounded_16"
-                            android:padding="14dp">
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:src="@mipmap/icn_wallet_grid_billing" />
 
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentTop="true"
-                                android:orientation="vertical"
-                                android:paddingEnd="40dp">
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="60dp"
+                            android:text="账单明细"
+                            android:textColor="@color/changsheng_text_main"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="支付宝"
-                                    android:textColor="@color/changsheng_text_main"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
+                    <RelativeLayout
+                        android:id="@+id/activity_mine_purse_grid_pay_pwd"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:paddingHorizontal="16dp">
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:text="绑定支付宝"
-                                    android:textColor="@color/changsheng_text_sub"
-                                    android:textSize="12sp" />
-                            </LinearLayout>
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:src="@mipmap/icn_wallet_grid_password" />
 
-                            <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:layout_alignParentEnd="true"
-                                android:layout_alignParentBottom="true"
-                                android:src="@mipmap/icn_wallet_grid_alipay" />
-                        </RelativeLayout>
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="60dp"
+                            android:text="支付密码"
+                            android:textColor="@color/changsheng_text_main"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
 
-                        <RelativeLayout
-                            android:id="@+id/activity_mine_purse_grid_edit_pwd"
-                            android:layout_width="0dp"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="12dp"
-                            android:layout_weight="1"
-                            android:background="@drawable/bg_white_rounded_16"
-                            android:padding="14dp">
+                    <RelativeLayout
+                        android:id="@+id/activity_mine_purse_index_bdzfb"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:paddingHorizontal="16dp">
 
-                            <LinearLayout
-                                android:layout_width="match_parent"
-                                android:layout_height="wrap_content"
-                                android:layout_alignParentTop="true"
-                                android:orientation="vertical"
-                                android:paddingEnd="40dp">
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:src="@mipmap/icn_wallet_grid_alipay" />
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:text="修改支付密码"
-                                    android:textColor="@color/changsheng_text_main"
-                                    android:textSize="16sp"
-                                    android:textStyle="bold" />
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="60dp"
+                            android:text="支付宝"
+                            android:textColor="@color/changsheng_text_main"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
 
-                                <TextView
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_marginTop="4dp"
-                                    android:text="修改密码"
-                                    android:textColor="@color/changsheng_text_sub"
-                                    android:textSize="12sp" />
-                            </LinearLayout>
+                    <RelativeLayout
+                        android:id="@+id/activity_mine_purse_grid_edit_pwd"
+                        android:layout_width="match_parent"
+                        android:layout_height="64dp"
+                        android:paddingHorizontal="16dp">
 
-                            <ImageView
-                                android:layout_width="48dp"
-                                android:layout_height="48dp"
-                                android:layout_alignParentEnd="true"
-                                android:layout_alignParentBottom="true"
-                                android:src="@mipmap/icn_wallet_grid_password_edit" />
-                        </RelativeLayout>
-                    </LinearLayout>
+                        <ImageView
+                            android:layout_width="44dp"
+                            android:layout_height="44dp"
+                            android:layout_alignParentStart="true"
+                            android:layout_centerVertical="true"
+                            android:src="@mipmap/icn_wallet_grid_password_edit" />
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_centerVertical="true"
+                            android:layout_marginStart="60dp"
+                            android:text="修改支付密码"
+                            android:textColor="@color/changsheng_text_main"
+                            android:textSize="16sp"
+                            android:textStyle="bold" />
+                    </RelativeLayout>
                 </LinearLayout>
 
-                <!-- 兼容旧绑定项 id（gone） -->
                 <com.yaoxin.appbase.view.IconTitleArrowTemplate
                     android:id="@+id/activity_mine_purse_index_smrz"
                     android:layout_width="match_parent"

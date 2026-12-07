@@ -102,22 +102,32 @@ import java.util.Objects;
 public class IMApplication extends MultiDexApplication {
 
     private static final String TAG = "IMApplication";
+    private static IMApplication instance;
     private static boolean coldStart = false;
     private static int foregroundActCount = 0;
+    private volatile boolean nimSdkInitialized = false;
     private Activity currentActivity;
     private MediaPlayer mediaPlayer;
     Vibrator vibrator;
 
+    public static IMApplication getInstance() {
+        return instance;
+    }
+
     @Override
     public void onCreate() {
         super.onCreate();
+        instance = this;
         ALog.d(Constant.PROJECT_TAG, TAG, "onCreate");
         //app init
         registerActivityLifeCycle();
         AppCrashHandler.getInstance().initCrashHandler(this);
         Thread.setDefaultUncaughtExceptionHandler(AppCrashHandler.getInstance());
 
-        initUIKit();
+        // 启动页需先调 /customer/yunxinId 拿 AppKey 再 initSdk，此处先初始化 AppProxy / Hawk
+        AppProxy.getInstance().init(this)
+                .setIsDebug(BuildConfig.DEBUG)
+                .setVersionName(BuildConfig.VERSION_NAME);
         // temp register for mine
         XKitRouter.registerRouter(RouterConstant.PATH_MINE_INFO_PAGE, MineInfoActivity.class);
         XKitRouter.registerRouter(AccountDetailActivityKey, AccountDetailActivity.class);
@@ -129,9 +139,6 @@ public class IMApplication extends MultiDexApplication {
         XKitRouter.registerRouter(com.yaoxin.appbase.net.Constant.BaseWebViewActivityKey, BaseWebViewActivity.class);
         XKitRouter.registerRouter(com.yaoxin.appbase.net.Constant.XiaoZhuShouActivityKey, XiaoZhuShouActivity.class);
         XKitRouter.registerRouter("BuyGroupFeatureActivity", BuyGroupFeatureActivity.class);
-        AppProxy.getInstance().init(this)
-                .setIsDebug(BuildConfig.DEBUG)
-                .setVersionName(BuildConfig.VERSION_NAME);
         if (com.netease.yunxin.kit.chatkit.ui.fun.redpacket.RedPacketFeature.ENABLE) {
             RedPacketAutoManager.get().init(this);
             AuthHelper.silentLoginOnStart(this);
@@ -150,6 +157,23 @@ public class IMApplication extends MultiDexApplication {
 
             // 开始震动
         }
+    }
+
+    /**
+     * 拿到服务端下发的 AppKey 后初始化云信 SDK（进程内只初始化一次）。
+     */
+    public synchronized boolean initSdk(String appKey) {
+        if (nimSdkInitialized) {
+            return true;
+        }
+        if (TextUtils.isEmpty(appKey)) {
+            return false;
+        }
+        DataUtils.setYunxinAppKey(appKey);
+        initUIKit(appKey.trim());
+        nimSdkInitialized = true;
+        ALog.d(Constant.PROJECT_TAG, TAG, "initSdk done");
+        return true;
     }
 
     private void initThirdPart() {
@@ -175,8 +199,9 @@ public class IMApplication extends MultiDexApplication {
         });
     }
 
-    private void initUIKit() {
-        SDKOptions options = NimSDKOptionConfig.getSDKOptions(this, DataUtils.readAppKey(this));
+    private void initUIKit(String appKey) {
+        SDKOptions options = NimSDKOptionConfig.getSDKOptions(this, appKey);
+        options.teamNotificationMessageMarkUnread = true;
         IMKitClient.init(this, null, options);
         ALog.d(Constant.PROJECT_TAG, TAG, "initUIKit");
 

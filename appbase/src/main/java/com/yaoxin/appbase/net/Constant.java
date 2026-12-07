@@ -14,7 +14,7 @@ public class Constant {
 //    public static final String ENCODE_KEY = "frxsecretpadding";
 //    public static final String MSG_ENCODE_KEY = "carefullanimchat";
 
-    /** 愉悦 */
+    /** 橙信 */
     public static final String BASE_URL = "http://yuyuexinkai116.czfczf.com:13136/";
     public static final String BASE_URL_H5 = "http://yuyuexinkai116.czfczf.com:13136";
     public static final String CHOUJIANG_H5 =

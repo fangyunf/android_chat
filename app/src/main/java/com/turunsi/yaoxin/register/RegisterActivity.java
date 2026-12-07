@@ -150,7 +150,7 @@ public class RegisterActivity extends BaseActivity implements View.OnClickListen
     }
 
     private void setupTitleText() {
-        String brand = "愉悦";
+        String brand = "橙信";
         String text = "欢迎进入" + brand;
         SpannableString spannableString = new SpannableString(text);
         int start = text.indexOf(brand);

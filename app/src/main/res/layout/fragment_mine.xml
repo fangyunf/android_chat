@@ -18,76 +18,75 @@
             android:orientation="vertical"
             android:paddingBottom="40dp">
 
-            <!-- Header -->
+            <!-- 深青英雄卡：居中头像 + 橙 ID 徽章 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:gravity="center_vertical"
+                android:layout_marginHorizontal="16dp"
+                android:layout_marginTop="48dp"
+                android:background="@drawable/bg_mine_hero_card"
+                android:gravity="center_horizontal"
+                android:orientation="vertical"
                 android:paddingHorizontal="16dp"
-                android:paddingTop="56dp">
+                android:paddingTop="28dp"
+                android:paddingBottom="24dp">
 
                 <com.netease.yunxin.kit.common.ui.widgets.ContactAvatarView
                     android:id="@+id/cavIcon"
-                    android:layout_width="64dp"
-                    android:layout_height="64dp" />
+                    android:layout_width="72dp"
+                    android:layout_height="72dp" />
 
                 <LinearLayout
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
-                    android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:layout_marginTop="12dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tvName"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical">
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textSize="20sp"
+                        android:textStyle="bold"
+                        tools:text="昵称" />
 
-                        <TextView
-                            android:id="@+id/tvName"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:singleLine="true"
-                            android:textColor="#1A1A1A"
-                            android:textSize="20sp"
-                            android:textStyle="bold"
-                            tools:text="昵称" />
+                    <ImageView
+                        android:id="@+id/fragment_mine_grade_iv"
+                        android:layout_width="40dp"
+                        android:layout_height="18dp"
+                        android:layout_marginStart="6dp"
+                        android:src="@mipmap/mine_grade_level_1"
+                        android:visibility="gone" />
+                </LinearLayout>
 
-                        <ImageView
-                            android:id="@+id/fragment_mine_grade_iv"
-                            android:layout_width="40dp"
-                            android:layout_height="18dp"
-                            android:layout_marginStart="6dp"
-                            android:src="@mipmap/mine_grade_level_1"
-                            android:visibility="gone" />
-                    </LinearLayout>
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_pink_id_badge"
+                    android:gravity="center_vertical"
+                    android:paddingHorizontal="12dp"
+                    android:paddingVertical="4dp">
 
-                    <LinearLayout
+                    <TextView
+                        android:id="@+id/tvAccount"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:background="@drawable/bg_pink_id_badge"
-                        android:gravity="center_vertical"
-                        android:paddingHorizontal="10dp"
-                        android:paddingVertical="4dp">
+                        android:singleLine="true"
+                        android:textColor="#FFFFFF"
+                        android:textSize="13sp"
+                        tools:text="ID: 123456" />
 
-                        <TextView
-                            android:id="@+id/tvAccount"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:singleLine="true"
-                            android:textColor="#FFFFFF"
-                            android:textSize="13sp"
-                            tools:text="ID: 123456" />
-
-                        <ImageView
-                            android:id="@+id/fragment_mine_copy_iv"
-                            android:layout_width="14dp"
-                            android:layout_height="14dp"
-                            android:layout_marginStart="6dp"
-                            android:src="@mipmap/mine_index_copy"
-                            android:visibility="gone" />
-                    </LinearLayout>
+                    <ImageView
+                        android:id="@+id/fragment_mine_copy_iv"
+                        android:layout_width="14dp"
+                        android:layout_height="14dp"
+                        android:layout_marginStart="6dp"
+                        android:src="@mipmap/mine_index_copy"
+                        android:visibility="gone" />
                 </LinearLayout>
 
                 <TextView
@@ -115,12 +114,12 @@
                     android:visibility="gone" />
             </LinearLayout>
 
-            <!-- 双卡 -->
+            <!-- 扁双快捷条：钱包 / 二维码 -->
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="80dp"
+                android:layout_height="56dp"
                 android:layout_marginHorizontal="16dp"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="12dp"
                 android:orientation="horizontal">
 
                 <RelativeLayout
@@ -129,39 +128,25 @@
                     android:layout_height="match_parent"
                     android:layout_weight="1"
                     android:background="@drawable/bg_white_rounded_16"
-                    android:padding="14dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:orientation="vertical"
-                        android:paddingEnd="44dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="我的钱包"
-                            android:textColor="#1A1A1A"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="查看我的钱包"
-                            android:textColor="#999999"
-                            android:textSize="12sp" />
-                    </LinearLayout>
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
 
                     <ImageView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentBottom="true"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
                         android:src="@mipmap/icn_mine_card_bank" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="48dp"
+                        android:text="我的钱包"
+                        android:textColor="#1A1A1A"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </RelativeLayout>
 
                 <RelativeLayout
@@ -171,39 +156,25 @@
                     android:layout_marginStart="12dp"
                     android:layout_weight="1"
                     android:background="@drawable/bg_white_rounded_16"
-                    android:padding="14dp">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentStart="true"
-                        android:layout_centerVertical="true"
-                        android:orientation="vertical"
-                        android:paddingEnd="44dp">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="分享二维码"
-                            android:textColor="#1A1A1A"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:text="增加曝光率"
-                            android:textColor="#999999"
-                            android:textSize="12sp" />
-                    </LinearLayout>
+                    android:paddingHorizontal="14dp"
+                    android:paddingVertical="10dp">
 
                     <ImageView
-                        android:layout_width="44dp"
-                        android:layout_height="44dp"
-                        android:layout_alignParentEnd="true"
-                        android:layout_alignParentBottom="true"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_alignParentStart="true"
+                        android:layout_centerVertical="true"
                         android:src="@mipmap/icn_mine_card_share" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:layout_marginStart="48dp"
+                        android:text="二维码"
+                        android:textColor="#1A1A1A"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
                 </RelativeLayout>
             </LinearLayout>
 
@@ -298,7 +269,7 @@
                             android:layout_height="40dp"
                             android:gravity="center"
                             android:text="iOS复制"
-                            android:textColor="#D4AF37"
+                            android:textColor="#F27024"
                             android:textSize="13sp" />
 
                         <TextView
@@ -309,7 +280,7 @@
                             android:layout_marginEnd="16dp"
                             android:gravity="center"
                             android:text="android复制"
-                            android:textColor="#D4AF37"
+                            android:textColor="#F27024"
                             android:textSize="13sp" />
                     </LinearLayout>
                 </RelativeLayout>
