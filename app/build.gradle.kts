@@ -21,8 +21,8 @@ android {
         applicationId = "com.turunsi.chengxin"
         minSdk = 21
         targetSdk = 33
-        versionCode = 16
-        versionName = "1.1.5"
+        versionCode = 100
+        versionName = "1.0.0"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
