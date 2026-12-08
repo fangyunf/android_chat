@@ -150,18 +150,8 @@ public class RegisterActivity extends BaseActivity implements View.OnClickListen
     }
 
     private void setupTitleText() {
-        String brand = "橙信";
-        String text = "欢迎进入" + brand;
-        SpannableString spannableString = new SpannableString(text);
-        int start = text.indexOf(brand);
-        if (start >= 0) {
-            spannableString.setSpan(
-                    new ForegroundColorSpan(ContextCompat.getColor(this, com.yaoxin.appbase.R.color.app_theme_color)),
-                    start,
-                    start + brand.length(),
-                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        }
-        binding.activityRegisterTitleTv.setText(spannableString);
+        binding.activityRegisterTitleTv.setText("创建账号");
+        binding.activityRegisterTitleTv.setTextColor(0xFF102830);
     }
 
     private void setupAgreementText() {

@@ -26,7 +26,7 @@
             <ImageView
                 android:layout_width="42dp"
                 android:layout_height="42dp"
-                android:src="@mipmap/caontact_list_header_new_friend" />
+                android:src="@mipmap/icn_new_friend" />
 
             <TextView
                 android:layout_width="0dp"
@@ -70,7 +70,7 @@
             <ImageView
                 android:layout_width="42dp"
                 android:layout_height="42dp"
-                android:src="@mipmap/caontact_list_header_qunliao" />
+                android:src="@mipmap/icn_msg_team" />
 
             <TextView
                 android:layout_width="0dp"
@@ -101,7 +101,7 @@
             <ImageView
                 android:layout_width="42dp"
                 android:layout_height="42dp"
-                android:src="@mipmap/caontact_list_header_kefu" />
+                android:src="@mipmap/icn_msg_kefu" />
 
             <TextView
                 android:layout_width="0dp"
@@ -132,7 +132,7 @@
             <ImageView
                 android:layout_width="42dp"
                 android:layout_height="42dp"
-                android:src="@mipmap/caontact_list_header_hmd" />
+                android:src="@mipmap/icn_msg_black" />
 
             <TextView
                 android:layout_width="0dp"

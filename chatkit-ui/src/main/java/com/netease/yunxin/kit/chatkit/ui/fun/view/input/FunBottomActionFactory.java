@@ -20,12 +20,12 @@ public class FunBottomActionFactory {
         actions.add(
                 new ActionItem(
                         ActionConstants.ACTION_TYPE_ALBUM,
-                        R.drawable.bottom_layout_item_0,
+                        R.drawable.icn_more_album,
                         R.string.chat_input_more_album_title));
         actions.add(
                 new ActionItem(
                         ActionConstants.ACTION_TYPE_CAMERA,
-                        R.drawable.bottom_layout_item_1,
+                        R.drawable.icn_more_carme,
                         R.string.chat_message_more_shoot));
 //    actions.add(
 //        new ActionItem(
@@ -41,27 +41,27 @@ public class FunBottomActionFactory {
         actions.add(
                 new ActionItem(
                         ActionConstants.ACTION_TYPE_MING_PIAN,
-                        R.drawable.bottom_layout_item_2,
+                        R.drawable.icn_more_card,
                         R.string.chat_message_ming_pian));
         //}
 
         actions.add(
                 new ActionItem(
                         ActionConstants.ACTION_TYPE_SHOU_CANG,
-                        R.drawable.bottom_layout_item_shoucang,
+                        R.drawable.icn_more_collect,
                         R.string.chat_message_shou_cang));
 
         actions.add(
                 new ActionItem(
                         ActionConstants.ACTION_TYPE_SHOPPING_COUPON,
-                        R.drawable.bottom_layout_item_3,
+                        R.drawable.icn_more_quan,
                         R.string.chat_message_shopping_coupon));
 
         if (sessionType == SessionTypeEnum.P2P) {
             actions.add(
                     new ActionItem(
                             ActionConstants.ACTION_TYPE_ZHUAN_ZHANG,
-                            R.drawable.bottom_layout_item_4,
+                            R.drawable.icn_more_tran,
                             R.string.chat_message_zhuan_zhang));
         }
 

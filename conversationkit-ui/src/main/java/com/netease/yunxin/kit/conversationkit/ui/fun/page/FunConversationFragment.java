@@ -131,6 +131,9 @@ public class FunConversationFragment extends ConversationBaseFragment {
         if (getArguments() != null) {
             _type = getArguments().getInt("type");
         }
+        // 会话列表白卡片裁剪圆角，避免系统公告等首项直角盖住左上/右上
+        viewBinding.refreshLayout.setOutlineProvider(android.view.ViewOutlineProvider.BACKGROUND);
+        viewBinding.refreshLayout.setClipToOutline(true);
         initView();
         if (_type == 1) {
             viewBinding.funConversationFragmentTitleTv.setText("群聊");

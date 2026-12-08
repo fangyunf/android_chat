@@ -1,0 +1,114 @@
+[
+  {
+    "localImage": "shop_p_tee",
+    "name": "连讯舒适T恤",
+    "tag": "服饰",
+    "price": "¥99",
+    "image": "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_mug",
+    "name": "陶瓷马克杯",
+    "tag": "生活",
+    "price": "¥49",
+    "image": "https://images.unsplash.com/photo-1514228742587-6b1558fcca3d?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_speaker",
+    "name": "便携蓝牙音箱",
+    "tag": "数码",
+    "price": "¥199",
+    "image": "https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_watch",
+    "name": "简约石英表",
+    "tag": "数码",
+    "price": "¥399",
+    "image": "https://images.unsplash.com/photo-1523275335684-37898b6baf30?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_bottle",
+    "name": "保温随行杯",
+    "tag": "生活",
+    "price": "¥89",
+    "image": "https://images.unsplash.com/photo-1602143407151-7111542de6e8?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_towel",
+    "name": "纯棉面巾套装",
+    "tag": "生活",
+    "price": "¥39",
+    "image": "https://images.unsplash.com/photo-1582735689369-4fe89db7114c?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_fryer",
+    "name": "空气炸锅",
+    "tag": "家电",
+    "price": "¥299",
+    "image": "https://images.unsplash.com/photo-1585515320310-259814833e87?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_snack",
+    "name": "轻食饼干礼盒",
+    "tag": "食品",
+    "price": "¥68",
+    "image": "https://images.unsplash.com/photo-1558961363-fa8fdf82db35?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_shoe",
+    "name": "轻便休闲鞋",
+    "tag": "服饰",
+    "price": "¥259",
+    "image": "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_boot",
+    "name": "儿童雨靴",
+    "tag": "服饰",
+    "price": "¥79",
+    "image": "https://images.unsplash.com/photo-1544966503-7cc5ac882d5f?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_pot",
+    "name": "保温杯壶",
+    "tag": "生活",
+    "price": "¥129",
+    "image": "https://images.unsplash.com/photo-1571115177098-24ec42bd348d?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_care",
+    "name": "柔顺洗护套装",
+    "tag": "美妆",
+    "price": "¥98",
+    "image": "https://images.unsplash.com/photo-1556228578-0d85b1a4d571?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_wash",
+    "name": "迷你洗衣机",
+    "tag": "家电",
+    "price": "¥899",
+    "image": "https://images.unsplash.com/photo-1626806787461-525c25e1d0ce?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_lipstick",
+    "name": "口红礼盒",
+    "tag": "美妆",
+    "price": "¥158",
+    "image": "https://images.unsplash.com/photo-1586495777744-4413f21062fa?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_choco",
+    "name": "丝滑巧克力",
+    "tag": "食品",
+    "price": "¥88",
+    "image": "https://images.unsplash.com/photo-1549007994-7631ac7ffed3?auto=format&fit=crop&w=600&h=600&q=80"
+  },
+  {
+    "localImage": "shop_p_razor",
+    "name": "手动剃须刀",
+    "tag": "生活",
+    "price": "¥78",
+    "image": "https://images.unsplash.com/photo-1621607512219-962258c888e0?auto=format&fit=crop&w=600&h=600&q=80"
+  }
+]

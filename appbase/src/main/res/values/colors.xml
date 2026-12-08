@@ -45,27 +45,36 @@
 
     <color name="color_ffe935">#ffe935</color>
     <color name="color_ff666666">#ff666666</color>
-    <!-- 橙信主色 Token -->
-    <color name="app_theme_color">#F27024</color>
-    <color name="chengxin_main">#F27024</color>
-    <color name="chengxin_main_light">#FF8A3D</color>
-    <color name="chengxin_teal">#0C3D4D</color>
-    <color name="chengxin_page_bg">#F7F4F1</color>
-    <color name="chengxin_top_mist">#FFE6D1</color>
-    <color name="changsheng_page_top">#FFE6D1</color>
-    <color name="changsheng_page_mid">#F7F4F1</color>
-    <color name="changsheng_page_bottom">#F7F4F1</color>
-    <color name="changsheng_page_gray">#F7F4F1</color>
-    <color name="changsheng_pink_start">#FF8A3D</color>
-    <color name="changsheng_pink_end">#F27024</color>
-    <color name="changsheng_text_main">#1A1A1A</color>
-    <color name="changsheng_text_sub">#999999</color>
-    <color name="changsheng_divider">#EFEFEF</color>
+    <!-- 连讯主色 Token -->
+    <color name="app_theme_color">#2088E0</color>
+    <color name="lianxun_main">#2088E0</color>
+    <color name="lianxun_main_light">#20D0A8</color>
+    <color name="lianxun_accent">#F87860</color>
+    <color name="lianxun_text">#102830</color>
+    <color name="lianxun_text_sub">#6B7A8C</color>
+    <color name="lianxun_mist_top">#FFFFFF</color>
+    <color name="lianxun_mist_mid">#E9F5F7</color>
+    <color name="lianxun_mist_bottom">#D8F0F0</color>
+    <color name="lianxun_page_bg">#E9F5F7</color>
+    <color name="lianxun_nav_tint">#1A2088E0</color>
+    <color name="lianxun_card_bg">#E0FFFFFF</color>
+    <color name="lianxun_input_bg">#E9F5F7</color>
+    <color name="lianxun_separator">#D8E8EC</color>
+    <color name="lianxun_tab_unselected">#8FA3B5</color>
+    <color name="changsheng_page_top">#FFFFFF</color>
+    <color name="changsheng_page_mid">#E9F5F7</color>
+    <color name="changsheng_page_bottom">#D8F0F0</color>
+    <color name="changsheng_page_gray">#E9F5F7</color>
+    <color name="changsheng_pink_start">#2088E0</color>
+    <color name="changsheng_pink_end">#20D0A8</color>
+    <color name="changsheng_text_main">#102830</color>
+    <color name="changsheng_text_sub">#6B7A8C</color>
+    <color name="changsheng_divider">#D8E8EC</color>
     <color name="app_chat_view_bg_color">#F1F1F1</color>
     <color name="app_chat_send_pop_bg">#377AF5</color>
     <color name="app_chat_receive_pop_bg">#EDEDED</color>
-    <color name="app_theme_red_color">#FF0000</color>
-    <color name="app_theme_aplha_color">#33006CFF</color>
+    <color name="app_theme_red_color">#F87860</color>
+    <color name="app_theme_aplha_color">#332088E0</color>
 
     <color name="grade_color_1">#F0610C</color>
     <color name="grade_color_2">#0094F5</color>

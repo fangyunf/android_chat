@@ -17,7 +17,7 @@
 
     <!-- 星衍消息页筛选 -->
     <color name="xingyan_filter_unselected">#999999</color>
-    <color name="xingyan_switch_account">#F27024</color>
-    <color name="xingyan_msg_bg">#F7F4F1</color>
+    <color name="xingyan_switch_account">#2088E0</color>
+    <color name="xingyan_msg_bg">#E9F5F7</color>
 
 </resources>

@@ -15,12 +15,12 @@ public class QrConcentricCircleView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
 
-    // 浅橙 / 深青装饰环（对齐橙信，不用浅蓝）
+    // 连讯雾青装饰环
     private final int[] colors = {
-            0xFFFFE6D1,
-            0xFFF5D4B8,
-            0xFFE8C4A0,
-            0xFFD9E4E7,
+            0xFFD8F0F0,
+            0xFFE9F5F7,
+            0xFFF2FAFB,
+            0xFFF7FCFC,
             0xFFFFFFFF
     };
     private final float[] ratios = {1.0f, 0.86f, 0.72f, 0.60f, 0.52f};

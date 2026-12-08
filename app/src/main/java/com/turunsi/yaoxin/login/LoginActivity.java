@@ -196,7 +196,7 @@ public class LoginActivity extends BaseActivity implements View.OnClickListener 
         if (type == 0) {
             binding.activityLoginTf2.getRoot().setVisibility(View.GONE);
             binding.activityLoginLoginTv.setText("登录");
-            binding.activityLoginTitleTv.setText("橙信");
+            binding.activityLoginTitleTv.setText("登录账号");
             if (binding.tvTip != null) {
                 binding.tvTip.setVisibility(View.VISIBLE);
                 binding.tvTip.setText("登录后继续畅聊");

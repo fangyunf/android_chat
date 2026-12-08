@@ -309,7 +309,7 @@
                     android:layout_width="@dimen/dimen_25_dp"
                     android:layout_height="@dimen/dimen_25_dp"
                     android:layout_centerInParent="true"
-                    android:src="@drawable/bottom_layout_item_0" />
+                    android:src="@drawable/icn_more_album" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -336,7 +336,7 @@
                 <ImageView
                     android:layout_width="@dimen/dimen_25_dp"
                     android:layout_height="@dimen/dimen_25_dp"
-                    android:src="@drawable/bottom_layout_item_1" />
+                    android:src="@drawable/icn_more_carme" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -364,7 +364,7 @@
                     android:layout_width="@dimen/dimen_25_dp"
                     android:layout_height="@dimen/dimen_25_dp"
                     android:layout_centerInParent="true"
-                    android:src="@drawable/bottom_layout_item_3" />
+                    android:src="@drawable/icn_more_quan" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -392,7 +392,7 @@
                     android:layout_width="@dimen/dimen_25_dp"
                     android:layout_height="@dimen/dimen_25_dp"
                     android:layout_centerInParent="true"
-                    android:src="@drawable/bottom_layout_item_shoucang" />
+                    android:src="@drawable/icn_more_collect" />
 
                 <TextView
                     android:layout_width="wrap_content"
@@ -420,7 +420,7 @@
                     android:layout_width="@dimen/dimen_25_dp"
                     android:layout_height="@dimen/dimen_25_dp"
                     android:layout_centerInParent="true"
-                    android:src="@drawable/bottom_layout_item_4" />
+                    android:src="@drawable/icn_more_tran" />
 
                 <TextView
                     android:layout_width="wrap_content"

@@ -3,7 +3,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/white">
+    android:background="@drawable/bg_changsheng_page_gradient">
 
     <com.yaoxin.appbase.navbar.NavToolbar
         android:id="@+id/activity_other_place_login_nav"
@@ -36,8 +36,8 @@
                 android:id="@+id/activity_register_title_tv"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="欢迎进入橙信"
-                android:textColor="#1A1A1A"
+                android:text="创建账号"
+                android:textColor="#102830"
                 android:textSize="28sp"
                 android:textStyle="bold" />
 
@@ -142,7 +142,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="8dp"
                     android:text="已阅读并同意《隐私政策》和《用户服务协议》"
-                    android:textColor="#999999"
+                    android:textColor="#6B7A8C"
                     android:textSize="13sp" />
             </LinearLayout>
         </LinearLayout>

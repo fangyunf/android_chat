@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- 连讯页底：白 → 雾青 → 浅青 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android">
     <gradient
         android:angle="270"
-        android:centerColor="#F7F4F1"
-        android:endColor="#F7F4F1"
-        android:startColor="#FFE6D1"
+        android:centerColor="#E9F5F7"
+        android:endColor="#D8F0F0"
+        android:startColor="#FFFFFF"
         android:type="linear" />
 </shape>

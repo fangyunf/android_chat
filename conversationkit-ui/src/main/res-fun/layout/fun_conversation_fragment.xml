@@ -232,7 +232,7 @@
                     app:mvDirection="bottom_to_top"
                     app:mvInterval="3000"
                     app:mvSingleLine="true"
-                    app:mvTextColor="#0C3D4D"
+                    app:mvTextColor="#2088E0"
                     app:mvTextSize="12sp" />
             </LinearLayout>
         </LinearLayout>

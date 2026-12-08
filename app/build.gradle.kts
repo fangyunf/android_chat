@@ -18,7 +18,7 @@ android {
         }
     }
     defaultConfig {
-        applicationId = "com.turunsi.chengxin"
+        applicationId = "com.turunsi.lianxun"
         minSdk = 21
         targetSdk = 33
         versionCode = 100

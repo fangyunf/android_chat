@@ -15,7 +15,7 @@ public class Constant {
 //    public static final String MSG_ENCODE_KEY = "carefullanimchat";
 
     /**
-     * 橙信
+     * 连讯
      */
     public static final String BASE_URL = "http://hengxinxinkai1207.zengfengwujishi.cn:17117/";
     public static final String BASE_URL_H5 = "http://hengxinxinkai1207.zengfengwujishi.cn:17117";
