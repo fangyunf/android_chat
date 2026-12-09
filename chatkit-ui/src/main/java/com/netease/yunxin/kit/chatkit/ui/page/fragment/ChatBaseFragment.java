@@ -1006,17 +1006,28 @@ public abstract class ChatBaseFragment extends BaseFragment {
                             if (MessageHelper.isRichText(messageBean.getMessageData())) {
                                 RichTextAttachment attachment =
                                         (RichTextAttachment) messageBean.getMessageData().getMessage().getAttachment();
-                                chatView.setReEditRichMessage(attachment.title, attachment.body);
+                                chatView.setReEditRichMessage(
+                                        MessageHelper.decryptMsgContent(attachment.title),
+                                        MessageHelper.decryptMsgContent(attachment.body));
 
                             } else if (richMap != null) {
-                                String title = richMap.get(ChatKitUIConstant.KEY_RICH_TEXT_TITLE);
-                                String body = richMap.get(ChatKitUIConstant.KEY_RICH_TEXT_BODY);
+                                String title =
+                                        MessageHelper.decryptMsgContent(
+                                                richMap.get(ChatKitUIConstant.KEY_RICH_TEXT_TITLE));
+                                String body =
+                                        MessageHelper.decryptMsgContent(
+                                                richMap.get(ChatKitUIConstant.KEY_RICH_TEXT_BODY));
                                 chatView.setReEditRichMessage(title, body);
                             } else {
                                 String revokeContent =
                                         MessageHelper.getMessageRevokeContent(messageBean.getMessageData());
                                 if (TextUtils.isEmpty(revokeContent)) {
-                                    revokeContent = messageBean.getMessageData().getMessage().getContent();
+                                    revokeContent =
+                                            MessageHelper.decryptMsgContent(
+                                                    messageBean
+                                                            .getMessageData()
+                                                            .getMessage()
+                                                            .getContent());
                                 }
                                 chatView.setReeditMessage(revokeContent);
                             }

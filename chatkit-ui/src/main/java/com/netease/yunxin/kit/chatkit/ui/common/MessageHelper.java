@@ -242,11 +242,23 @@ public class MessageHelper {
             if (localExtension.containsKey(RouterConstant.KEY_REVOKE_CONTENT_TAG)) {
                 Object content = localExtension.get(RouterConstant.KEY_REVOKE_CONTENT_TAG);
                 if (content instanceof String) {
-                    return (String) content;
+                    return decryptMsgContent((String) content);
                 }
             }
         }
         return "";
+    }
+
+    /** 撤回重编 / 展示用：消息体可能是 AES 密文，需解成明文 */
+    public static String decryptMsgContent(String content) {
+        if (TextUtils.isEmpty(content)) {
+            return content;
+        }
+        try {
+            return AESUtil.msgAseDecrypt(content);
+        } catch (Exception e) {
+            return content;
+        }
     }
 
     public static Map<String, String> getRichMessageRevokeContent(IMMessageInfo messageInfo) {
@@ -580,12 +592,13 @@ public class MessageHelper {
         map.put(KEY_REVOKE_TAG, true);
         map.put(KEY_REVOKE_TIME_TAG, SystemClock.elapsedRealtime());
         if (message.getMsgType() == MsgTypeEnum.text) {
-            map.put(KEY_REVOKE_CONTENT_TAG, message.getContent());
+            // 存明文，避免「重新编辑」回填密文
+            map.put(KEY_REVOKE_CONTENT_TAG, decryptMsgContent(message.getContent()));
         } else if (isRichText(message)) {
             CustomAttachment attachment = (CustomAttachment) message.getAttachment();
             if (attachment instanceof RichTextAttachment) {
-                String body = ((RichTextAttachment) attachment).body;
-                String title = ((RichTextAttachment) attachment).title;
+                String body = decryptMsgContent(((RichTextAttachment) attachment).body);
+                String title = decryptMsgContent(((RichTextAttachment) attachment).title);
                 JSONObject data = new JSONObject();
                 try {
                     data.put("body", body == null ? "" : body);
