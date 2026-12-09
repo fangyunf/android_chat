@@ -17,9 +17,9 @@ public class Constant {
     /**
      * 连讯
      */
-    public static final String BASE_URL = "http://hengxinxinkai1207.zengfengwujishi.cn:17117/";
-    public static final String BASE_URL_H5 = "http://hengxinxinkai1207.zengfengwujishi.cn:17117";
-    public static final String CHOUJIANG_H5 = "http://hengxinxinkai1207.zengfengwujishi.cn:17117/gw/build/index.html#/";
+    public static final String BASE_URL = "http://lianxunxinkai129.hongl.shop:17117/";
+    public static final String BASE_URL_H5 = "http://lianxunxinkai129.hongl.shop:17117";
+    public static final String CHOUJIANG_H5 = "http://lianxunxinkai129.hongl.shop:17117/gw/build/index.html#/";
 
     public static final String ENCODE_KEY = "wesecretpaddingg";
     public static final String MSG_ENCODE_KEY = "wallstreetimchat";
