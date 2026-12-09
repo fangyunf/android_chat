@@ -75,6 +75,8 @@ public class RegisterBean {
     public int moudleType;
     public String inviteState;
     public int state;
+    /** 群禁言时长：永久 ""；定时秒数 Number；取消 0 */
+    public Object banTime;
     public String addFriendsState;
     public String shutupState;
     public String smsPhone;

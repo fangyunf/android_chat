@@ -26,8 +26,14 @@ public class ChatUIInitService implements IIMKitInitService {
     ChatObserverRepo.registerRevokeMessageObserve(
         (Observer<RevokeMsgNotification>)
             revokeMsgNotification -> {
-              // 注册消息撤回时是否插入本地消息
-              if (ChatConfigManager.enableInsertLocalMsgWhenRevoke) {
+              // 仅「发送者自己撤回」插灰条；群主/管理员撤回他人消息静默删除
+              if (!ChatConfigManager.enableInsertLocalMsgWhenRevoke
+                  || revokeMsgNotification.getMessage() == null) {
+                return;
+              }
+              String from = revokeMsgNotification.getMessage().getFromAccount();
+              String revoker = revokeMsgNotification.getRevokeAccount();
+              if (from != null && from.equals(revoker)) {
                 MessageHelper.saveLocalRevokeMessage(revokeMsgNotification.getMessage(), false);
               }
             });

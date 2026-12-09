@@ -53,4 +53,13 @@
     <color name="auto_gray">#8A8A8A</color>
     <color name="auto_rail_bg">#F0FFFFFF</color>
 
+    <!-- 连讯会话红包气泡（对齐天讯） -->
+    <color name="lianxun_rp_lucky">#F9812B</color>
+    <color name="lianxun_rp_lucky_seen">#FFB675</color>
+    <color name="lianxun_rp_exclusive">#5B9FE8</color>
+    <color name="lianxun_rp_exclusive_seen">#A5C3E7</color>
+    <color name="lianxun_rp_title">#FFFFFFFF</color>
+    <color name="lianxun_rp_sub">#F2FFFFFF</color>
+    <color name="lianxun_rp_time">#CCFFFFFF</color>
+
 </resources>

@@ -108,6 +108,8 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
     private View headerView;
     private RecyclerView.Adapter<RecyclerView.ViewHolder> headerAdapter;
     private EditText searchEditText; // 搜索输入框
+    /** 分页拉好友锁：避免并发把列表清空后卡住 */
+    private boolean isRequestingFriendList;
 
     @Nullable
     @Override
@@ -230,6 +232,9 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
      * 分页拉取好友列表（每页 100 条，与接口约定一致），拉全后再刷新 UI。
      */
     protected void _requestMemeber(int page) {
+        if (page == 1) {
+            isRequestingFriendList = true;
+        }
         ParamsBean registerBean = new ParamsBean();
         registerBean.page = page;
         HttpUtil.apiW().friends_friendListPage(registerBean).enqueue(new CommonCallback<NetData>() {
@@ -252,11 +257,13 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
                     _requestMemeber(page + 1);
                     return;
                 }
+                isRequestingFriendList = false;
                 onFriendListPagedLoadComplete();
             }
 
             @Override
             public void Failure(Call<NetData> call, Throwable t) {
+                isRequestingFriendList = false;
                 if (page == 1) {
                     mContactModels.clear();
                     onFriendListPagedLoadComplete();
@@ -537,6 +544,13 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
      * 加载好友列表：走分页接口 {@link #_requestMemeber(int)}，避免好友过多时一次性接口不全或超时。
      */
     private void loadFriendList() {
+        if (isRequestingFriendList) {
+            // 正在分页中：延后补拉，避免 clear 后并发卡住
+            if (binding != null) {
+                binding.getRoot().postDelayed(this::loadFriendList, 500);
+            }
+            return;
+        }
         _requestMemeber(1);
     }
 

@@ -370,9 +370,25 @@ public class FunTeamUserInfoDetailActivity extends BaseActivity implements View.
 
 
         } else if (v == binding.funTeamUserInfoDetailDanrenjinyan.viewTitleArrowRightTvSwitch) {
-            muteTeamMemberByNim(
-                    !binding.funTeamUserInfoDetailDanrenjinyan.viewTitleArrowRightTvSwitch
-                            .isSelected());
+            boolean currentlyMuted =
+                    binding.funTeamUserInfoDetailDanrenjinyan.viewTitleArrowRightTvSwitch.isSelected();
+            if (currentlyMuted) {
+                com.netease.yunxin.kit.chatkit.ui.common.GroupMemberMuteApi.unmute(
+                        groupId,
+                        groupInfoBean.userId,
+                        muted ->
+                                binding.funTeamUserInfoDetailDanrenjinyan.viewTitleArrowRightTvSwitch
+                                        .setSelected(false));
+            } else {
+                com.netease.yunxin.kit.chatkit.ui.common.GroupMemberMuteApi.showMuteDurationSheet(
+                        this,
+                        getSupportFragmentManager(),
+                        groupId,
+                        groupInfoBean.userId,
+                        muted ->
+                                binding.funTeamUserInfoDetailDanrenjinyan.viewTitleArrowRightTvSwitch
+                                        .setSelected(true));
+            }
         } else if (v == binding.funTeamUserInfoDetailJinzhi.viewTitleArrowRightTvSwitch) {
             int targetState = binding.funTeamUserInfoDetailJinzhi.viewTitleArrowRightTvSwitch.isSelected() ? 0 : 1;
             RegisterBean bean = new RegisterBean();

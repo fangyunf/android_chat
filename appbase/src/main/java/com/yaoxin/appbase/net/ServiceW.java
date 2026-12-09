@@ -127,6 +127,12 @@ public interface ServiceW {
             @Body RegisterBean userBean
     );
 
+    /** 群成员禁言/取消禁言（永久 banTime=""；定时秒数；取消 state=0 banTime=0） */
+    @POST("/groupMember/invitationGroupMemberBanned")
+    Call<NetData> groupMember_invitationGroupMemberBanned(
+            @Body RegisterBean userBean
+    );
+
     @POST("/red/sendGroupRedpacket")
     Call<NetData> red_sendGroupRedpacket(
             @Body RegisterBean userBean

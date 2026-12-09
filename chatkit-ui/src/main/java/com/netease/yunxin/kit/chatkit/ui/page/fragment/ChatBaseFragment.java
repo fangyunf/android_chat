@@ -1995,28 +1995,15 @@ public abstract class ChatBaseFragment extends BaseFragment {
     }
 
     private void muteTeamMember(String account, boolean mute) {
-        if (TextUtils.isEmpty(sessionID) || TextUtils.isEmpty(account)) {
+        if (TextUtils.isEmpty(sessionID) || TextUtils.isEmpty(account) || getActivity() == null) {
             return;
         }
-        NIMClient.getService(TeamService.class)
-                .muteTeamMember(sessionID, account, mute)
-                .setCallback(
-                        new RequestCallback<Void>() {
-                            @Override
-                            public void onSuccess(Void param) {
-                                ToastUtils.toastMsg(mute ? "已禁言" : "已取消禁言");
-                            }
-
-                            @Override
-                            public void onFailed(int code) {
-                                ToastUtils.toastMsg("操作失败(" + code + ")");
-                            }
-
-                            @Override
-                            public void onException(Throwable exception) {
-                                ToastUtils.toastMsg("操作失败");
-                            }
-                        });
+        if (mute) {
+            com.netease.yunxin.kit.chatkit.ui.common.GroupMemberMuteApi.showMuteDurationSheet(
+                    getActivity(), getActivity().getSupportFragmentManager(), sessionID, account, null);
+        } else {
+            com.netease.yunxin.kit.chatkit.ui.common.GroupMemberMuteApi.unmute(sessionID, account, null);
+        }
     }
 
     private void kickTeamMember(String account, String name) {

@@ -130,36 +130,28 @@ public class FunTeamSettingNew_MuteListActivity extends BaseActivity implements 
                             return;
                         }
                         boolean targetMute = item.forbidState != 1;
-                        muteMemberByNim(item, targetMute);
+                        if (targetMute) {
+                            com.netease.yunxin.kit.chatkit.ui.common.GroupMemberMuteApi
+                                    .showMuteDurationSheet(
+                                            FunTeamSettingNew_MuteListActivity.this,
+                                            getSupportFragmentManager(),
+                                            groupId,
+                                            item.userId,
+                                            muted -> {
+                                                item.forbidState = 1;
+                                                adapter.notifyDataSetChanged();
+                                            });
+                        } else {
+                            com.netease.yunxin.kit.chatkit.ui.common.GroupMemberMuteApi.unmute(
+                                    groupId,
+                                    item.userId,
+                                    muted -> {
+                                        item.forbidState = 0;
+                                        adapter.notifyDataSetChanged();
+                                    });
+                        }
                     }
                 });
-    }
-
-    private void muteMemberByNim(GroupInfoBean item, boolean mute) {
-        if (TextUtils.isEmpty(groupId) || TextUtils.isEmpty(item.userId)) {
-            return;
-        }
-        NIMClient.getService(TeamService.class)
-                .muteTeamMember(groupId, item.userId, mute)
-                .setCallback(
-                        new RequestCallback<Void>() {
-                            @Override
-                            public void onSuccess(Void param) {
-                                item.forbidState = mute ? 1 : 0;
-                                adapter.notifyDataSetChanged();
-                                ToastUtils.toastMsg(mute ? "已禁言" : "已解除禁言");
-                            }
-
-                            @Override
-                            public void onFailed(int code) {
-                                ToastUtils.toastMsg("操作失败(" + code + ")");
-                            }
-
-                            @Override
-                            public void onException(Throwable exception) {
-                                ToastUtils.toastMsg("操作失败");
-                            }
-                        });
     }
 
     private void applyMuteStateFromNim() {

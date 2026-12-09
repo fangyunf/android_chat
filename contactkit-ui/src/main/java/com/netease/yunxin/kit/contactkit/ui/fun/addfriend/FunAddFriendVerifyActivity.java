@@ -208,6 +208,19 @@ public class FunAddFriendVerifyActivity extends BaseActivity implements View.OnC
                         @Override
                         public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
                             ToastUtils.toastMsg(body.msg);
+                            if (isAgree) {
+                                // 同意后立即刷新通讯录；短延迟再补拉，避开分页请求锁
+                                org.greenrobot.eventbus.EventBus.getDefault()
+                                        .post(new com.yaoxin.appbase.utils.BaseEvent("refreshFriendList"));
+                                new android.os.Handler(android.os.Looper.getMainLooper())
+                                        .postDelayed(
+                                                () ->
+                                                        org.greenrobot.eventbus.EventBus.getDefault()
+                                                                .post(
+                                                                        new com.yaoxin.appbase.utils.BaseEvent(
+                                                                                "refreshFriendList")),
+                                                600);
+                            }
                             finish();
                         }
 

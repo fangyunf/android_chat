@@ -261,12 +261,19 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
             };
 
     // 他人撤回消息底层会收到通知进行处理，并保存到本地。当前账号的撤回需要自行处理
+    // 群主/管理员撤回他人消息：静默删除，不插「此消息已撤回」灰条
     private final Observer<RevokeMsgNotification> revokeMsgObserver =
             revokeMsgNotification -> {
                 ALog.d(LIB_TAG, TAG, "revokeMsgObserver");
                 ChatMessageBean messageBean =
                         new ChatMessageBean(new IMMessageInfo(revokeMsgNotification.getMessage()));
-                if (ChatConfigManager.enableInsertLocalMsgWhenRevoke) {
+                boolean selfRevoke =
+                        TextUtils.equals(
+                                revokeMsgNotification.getMessage() != null
+                                        ? revokeMsgNotification.getMessage().getFromAccount()
+                                        : null,
+                                revokeMsgNotification.getRevokeAccount());
+                if (ChatConfigManager.enableInsertLocalMsgWhenRevoke && selfRevoke) {
                     messageBean.revokeMsgEdit = false;
                     FetchResult<ChatMessageBean> fetchResult = new FetchResult<>(LoadStatus.Success);
                     fetchResult.setData(messageBean);
@@ -451,10 +458,14 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
                                 ChatRepo.removeMessagePin(messageBean.getMessageData().getMessage(), null);
                             }
 
-                            if (ChatConfigManager.enableInsertLocalMsgWhenRevoke) {
+                            // 自己撤自己的：插撤回灰条；管理员撤他人的：静默删气泡
+                            boolean selfMsg =
+                                    TextUtils.equals(
+                                            messageBean.getMessageData().getMessage().getFromAccount(),
+                                            IMKitClient.account());
+                            if (ChatConfigManager.enableInsertLocalMsgWhenRevoke && selfMsg) {
                                 FetchResult<ChatMessageBean> fetchResult = new FetchResult<>(LoadStatus.Success);
                                 fetchResult.setData(messageBean);
-                                // 他人撤回消息底层会收到通知进行处理，并保存到本地。当前账号的撤回需要自行处理
                                 MessageHelper.saveLocalRevokeMessage(
                                         messageBean.getMessageData().getMessage(), true);
                                 revokeMessageLiveData.setValue(fetchResult);
