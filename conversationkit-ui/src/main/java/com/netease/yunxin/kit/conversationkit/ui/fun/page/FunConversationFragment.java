@@ -616,8 +616,8 @@ public class FunConversationFragment extends ConversationBaseFragment {
                             @Override
                             public void Successful(
                                     Call<NetData> call, Response<NetData> response, NetData body) {
-                                NIMClient.getService(MsgService.class)
-                                        .clearChattingHistory(kefuId, SessionTypeEnum.P2P);
+//                                NIMClient.getService(MsgService.class)
+//                                        .clearChattingHistory(kefuId, SessionTypeEnum.P2P);
                             }
 
                             @Override
