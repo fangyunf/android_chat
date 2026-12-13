@@ -58,11 +58,11 @@ public class FunBottomActionFactory {
                         R.string.chat_message_shopping_coupon));
 
         if (sessionType == SessionTypeEnum.P2P) {
-            actions.add(
-                    new ActionItem(
-                            ActionConstants.ACTION_TYPE_ZHUAN_ZHANG,
-                            R.drawable.bottom_layout_item_4,
-                            R.string.chat_message_zhuan_zhang));
+//            actions.add(
+//                    new ActionItem(
+//                            ActionConstants.ACTION_TYPE_ZHUAN_ZHANG,
+//                            R.drawable.bottom_layout_item_4,
+//                            R.string.chat_message_zhuan_zhang));
         }
 
 //    if (sessionType == SessionTypeEnum.P2P) {
