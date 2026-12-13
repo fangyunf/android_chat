@@ -45,16 +45,18 @@
                 android:src="@drawable/ic_lh_rp_badge" />
 
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:orientation="vertical">
+                android:gravity="center_vertical"
+
+                android:orientation="horizontal">
 
                 <TextView
                     android:id="@+id/fun_chat_message_red_packet_view_holder_greeting_tv"
-                    android:layout_width="match_parent"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
                     android:ellipsize="end"
                     android:maxLines="1"
                     android:text="恭喜发财,大吉大利"
@@ -67,10 +69,10 @@
                     android:id="@+id/fun_chat_message_red_packet_view_holder_money_tv"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
+                    android:layout_marginLeft="@dimen/dimen_5_dp"
                     android:text="¥0.00"
                     android:textColor="@color/lianxun_rp_title"
-                    android:textSize="14sp"
+                    android:textSize="16sp"
                     android:visibility="visible" />
             </LinearLayout>
         </LinearLayout>
