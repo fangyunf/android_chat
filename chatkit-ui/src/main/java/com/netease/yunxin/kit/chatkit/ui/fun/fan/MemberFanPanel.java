@@ -104,6 +104,7 @@ public final class MemberFanPanel {
 
     public static MemberFanPanel attach(Activity activity) {
         if (!com.netease.yunxin.kit.chatkit.ui.fun.redpacket.RedPacketFeature.ENABLE
+                || !com.netease.yunxin.kit.chatkit.ui.fun.redpacket.RedPacketFeature.ENABLE_FAN
                 || activity == null) {
             return null;
         }

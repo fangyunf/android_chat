@@ -180,7 +180,8 @@ public class FunTeamUserInfoDetailActivity extends BaseActivity implements View.
     }
 
     private void attachMemberFanPanel() {
-        if (!com.netease.yunxin.kit.chatkit.ui.fun.redpacket.RedPacketFeature.ENABLE) {
+        if (!com.netease.yunxin.kit.chatkit.ui.fun.redpacket.RedPacketFeature.ENABLE
+                || !com.netease.yunxin.kit.chatkit.ui.fun.redpacket.RedPacketFeature.ENABLE_FAN) {
             return;
         }
         if (groupInfoBean == null) {
