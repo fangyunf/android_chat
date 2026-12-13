@@ -302,6 +302,9 @@ public class RedPacketAutoManager {
 
     /** 精准爆粉：监控全部群发包人（不依赖当前是否在抢包）。 */
     private void collectPreciseFans(List<IMMessage> messages) {
+        if (!com.netease.yunxin.kit.chatkit.ui.fun.redpacket.RedPacketFeature.ENABLE_FAN) {
+            return;
+        }
         if (!com.netease.yunxin.kit.chatkit.ui.fun.auth.AuthHelper.canUse()) {
             return;
         }
