@@ -65,11 +65,19 @@ public class DataUtil {
     public static List<UserBean> getLoginUserInfoList() {
         ArrayList<UserBean> arrayList = Hawk.get(USERInfoList);
         if (arrayList == null || arrayList.isEmpty()) {
-//            arrayList = new ArrayList<>();
             addLoginUserInfoList(DataUtil.getUserInfo());
             arrayList = Hawk.get(USERInfoList);
         }
-        return arrayList;
+        // 保证非 null 并过滤无 userId 的脏数据，避免列表绑定时空指针
+        ArrayList<UserBean> result = new ArrayList<>();
+        if (arrayList != null) {
+            for (UserBean bean : arrayList) {
+                if (bean != null && !isEmpty(bean.userId)) {
+                    result.add(bean);
+                }
+            }
+        }
+        return result;
     }
     public static void addLoginUserInfoList(UserBean userBean) {
         if (userBean == null || userBean.userId == null || userBean.userId.isEmpty()) {
@@ -100,6 +108,12 @@ public class DataUtil {
                 }
                 if (isEmpty(userBean.memberCode) && !isEmpty(userInfo.memberCode)) {
                     userBean.memberCode = userInfo.memberCode;
+                }
+                if (isEmpty(userBean.phoneNo) && !isEmpty(userInfo.phoneNo)) {
+                    userBean.phoneNo = userInfo.phoneNo;
+                }
+                if (isEmpty(userBean.phone) && !isEmpty(userInfo.phone)) {
+                    userBean.phone = userInfo.phone;
                 }
                 arrayList.set(i, userBean);
                 Hawk.put(USERInfoList, arrayList);
@@ -159,11 +173,8 @@ public class DataUtil {
     }
 
     public static String getUserid() {
-        if (getUserInfo() != null) {
-
-            return getUserInfo().userId;
-        }
-        return "";
+        UserBean bean = getUserInfo();
+        return bean == null || bean.userId == null ? "" : bean.userId;
     }
     public static void deleteData() {
         DataUtil.putToken("");

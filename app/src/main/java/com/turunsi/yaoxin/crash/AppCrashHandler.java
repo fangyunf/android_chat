@@ -31,6 +31,7 @@ public class AppCrashHandler implements Thread.UncaughtExceptionHandler {
 
   @Override
   public void uncaughtException(@NonNull Thread t, @NonNull Throwable e) {
+    android.util.Log.e("AppCrashHandler", "uncaughtException in " + t.getName(), e);
     imApplication.clearActivity(null);
     Process.killProcess(Process.myPid());
     System.exit(0);

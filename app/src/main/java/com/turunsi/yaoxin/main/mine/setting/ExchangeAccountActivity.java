@@ -10,6 +10,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.View;
 import android.widget.Toast;
 
@@ -58,6 +59,8 @@ public class ExchangeAccountActivity extends BaseActivity implements View.OnClic
 
     private ActivityExchangeAccountBinding viewBinding;
     ExchangeAccountAdapter adapter = new ExchangeAccountAdapter();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private Runnable pendingLoginRunnable;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -98,21 +101,39 @@ public class ExchangeAccountActivity extends BaseActivity implements View.OnClic
                 }
             }
         });
-//        adapter.addOnItemChildClickListener(R.id.item_set_exchange_account_list_cell_delete_tv, new BaseQuickAdapter.OnItemChildClickListener<UserBean>() {
-//            @Override
-//            public void onItemClick(@NonNull BaseQuickAdapter<UserBean, ?> baseQuickAdapter, @NonNull View view, int i) {
-//                DataUtil.deleteLoginUserInfoList(baseQuickAdapter.getItem(i));
-//                _requastData();
-//            }
-//        });
+        adapter.addOnItemChildClickListener(R.id.item_set_exchange_account_list_cell_delete_tv,
+                new BaseQuickAdapter.OnItemChildClickListener<UserBean>() {
+                    @Override
+                    public void onItemClick(@NonNull BaseQuickAdapter<UserBean, ?> baseQuickAdapter,
+                                           @NonNull View view, int i) {
+                        UserBean item = baseQuickAdapter.getItem(i);
+                        if (item == null
+                                || TextUtils.isEmpty(item.userId)
+                                || TextUtils.equals(item.userId, DataUtil.getUserid())) {
+                            return;
+                        }
+                        DialogAlertUtil.showAlert("确定删除该账号吗？", type -> {
+                            if (type == 1) {
+                                DataUtil.deleteLoginUserInfoList(item);
+                                _requastData();
+                            }
+                        }, getSupportFragmentManager());
+                    }
+                });
+    }
 
-
+    @Override
+    protected void onDestroy() {
+        if (pendingLoginRunnable != null) {
+            mainHandler.removeCallbacks(pendingLoginRunnable);
+        }
+        super.onDestroy();
     }
 
     void _requastData() {
 
         List<UserBean> loginUserInfoList = DataUtil.getLoginUserInfoList();
-        adapter.setItems(loginUserInfoList);
+        adapter.setItems(loginUserInfoList == null ? new ArrayList<>() : loginUserInfoList);
         adapter.notifyDataSetChanged();
     }
 
@@ -253,17 +274,22 @@ public class ExchangeAccountActivity extends BaseActivity implements View.OnClic
                             ((IMApplication) getApplicationContext())
                                     .clearActivity(ExchangeAccountActivity.this);
                         }
-                        DataUtil.deleteData();
+                        // 立刻恢复新账号凭证，避免切换期间出现「无 token / 无用户信息」的空窗，
+                        // 否则后台网络请求会在 TokenInterceptor 里空指针导致整进程闪退
+                        DataUtil.putUserInfo(userBean);
+                        if (userBean.token != null) {
+                            DataUtil.putToken(userBean.token);
+                        }
+                        DataUtil.addLoginUserInfoList(userBean);
+                        // 不再调用 deleteData()：切换账号不清除本地历史记录
                         // 延迟再登录，避免 SDK 未清理完旧连接导致切换失败被踢回登录页
-                        new Handler(Looper.getMainLooper()).postDelayed(() -> {
-                            if (that.isFinishing()) {
+                        pendingLoginRunnable = () -> {
+                            if (that.isFinishing() || that.isDestroyed()) {
                                 return;
                             }
-                            DataUtil.putUserInfo(userBean);
-                            DataUtil.putToken(userBean.token);
-                            DataUtil.addLoginUserInfoList(userBean);
                             IMUtil.loginIM(that, userBean.userId, userBean.imToken);
-                        }, 450);
+                        };
+                        mainHandler.postDelayed(pendingLoginRunnable, 450);
                     }
                 });
     }
