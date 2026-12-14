@@ -4,16 +4,23 @@
 
 package com.netease.yunxin.kit.conversationkit.ui.page.viewmodel;
 
+import android.os.Handler;
+import android.os.Looper;
+import android.text.TextUtils;
+
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.lifecycle.MutableLiveData;
 
 import com.netease.nimlib.sdk.NIMClient;
 import com.netease.nimlib.sdk.Observer;
+import com.netease.nimlib.sdk.RequestCallback;
 import com.netease.nimlib.sdk.friend.model.MuteListChangedNotify;
+import com.netease.nimlib.sdk.msg.MessageBuilder;
 import com.netease.nimlib.sdk.msg.MsgService;
 import com.netease.nimlib.sdk.msg.constant.DeleteTypeEnum;
 import com.netease.nimlib.sdk.msg.constant.SessionTypeEnum;
+import com.netease.nimlib.sdk.msg.model.IMMessage;
 import com.netease.nimlib.sdk.msg.model.RecentContact;
 import com.netease.nimlib.sdk.msg.model.StickTopSessionInfo;
 import com.netease.nimlib.sdk.team.model.Team;
@@ -44,6 +51,8 @@ import com.netease.yunxin.kit.corekit.im.model.UserInfo;
 import com.netease.yunxin.kit.corekit.im.provider.FetchCallback;
 import com.netease.yunxin.kit.corekit.im.provider.FriendChangeType;
 import com.netease.yunxin.kit.corekit.im.provider.FriendObserver;
+import com.netease.yunxin.kit.corekit.im.provider.LoginSyncObserver;
+import com.netease.yunxin.kit.corekit.im.provider.SyncStatus;
 import com.netease.yunxin.kit.corekit.im.provider.UserInfoObserver;
 import com.netease.yunxin.kit.corekit.im.utils.RouterConstant;
 import com.netease.yunxin.kit.corekit.route.XKitRouter;
@@ -52,6 +61,9 @@ import com.yaoxin.appbase.utils.DataUtil;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * conversation view model to fetch data or operate conversation
@@ -85,7 +97,176 @@ public class ConversationViewModel extends BaseViewModel {
     private boolean hasMore = true;
     private boolean hasStart = false;
 
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
+    private volatile boolean cleared = false;
+
+    /** 观察者保存在 AuthProvider 的静态 Set 中，多个 ViewModel 实例会收到同一次 Complete，需进程级去重 */
+    private static final long ROAM_PULL_TIMEOUT = 20000L;
+    private static final AtomicBoolean ROAM_PULL_IN_FLIGHT = new AtomicBoolean(false);
+    private static final AtomicLong ROAM_PULL_SEQ = new AtomicLong();
+    private static final Handler ROAM_HANDLER = new Handler(Looper.getMainLooper());
+
+    /** 一次漫游补拉的状态；seq 用于区分新旧批次，避免上一批迟到的回调影响下一批 */
+    private static final class RoamPull {
+        final long seq;
+        final AtomicInteger pending = new AtomicInteger();
+        Runnable timeoutTask;
+
+        RoamPull(long seq) {
+            this.seq = seq;
+        }
+
+        boolean isCurrent() {
+            return ROAM_PULL_SEQ.get() == seq;
+        }
+    }
+
+    /** 登录同步（含漫游 / 离线消息）完成后重读一次本地会话，避免首屏查询早于数据落库 */
+    private final LoginSyncObserver loginSyncObserver =
+            syncStatus -> {
+                ALog.d(LIB_TAG, TAG, "loginSyncObserver:" + syncStatus.name());
+                if (syncStatus == SyncStatus.Complete) {
+                    // SDK 回调线程不确定，统一切主线程，避免 LiveData.setValue 落在子线程
+                    mainHandler.post(
+                            () -> {
+                                if (cleared) {
+                                    return;
+                                }
+                                queryConversation(null);
+                                pullRoamingHistory();
+                            });
+                }
+            };
+
+    /**
+     * 换端登录后漫游消息可能没落到本地库：SDK 登录同步依赖漫游标记，标记已写或本地库被清过就不会再补拉。
+     * 这里在同步完成后用 pullMessageHistory(persist=true) 显式把云端漫游拉回本地，落库后再刷新会话列表。
+     */
+    private void pullRoamingHistory() {
+        if (cleared || !ROAM_PULL_IN_FLIGHT.compareAndSet(false, true)) {
+            ALog.d(LIB_TAG, TAG, "pullRoamingHistory:skip, cleared or already in flight");
+            return;
+        }
+        final RoamPull pull = new RoamPull(ROAM_PULL_SEQ.incrementAndGet());
+        pull.timeoutTask =
+                () -> {
+                    // SDK 回调丢失（断网 / 异常）时不能让 in-flight 永久为 true，否则后续 Complete 无法重试
+                    if (pull.isCurrent() && ROAM_PULL_IN_FLIGHT.compareAndSet(true, false)) {
+                        ALog.e(
+                                "ConversationKit-UI",
+                                "ConversationViewModel",
+                                "pullRoamingHistory:timeout, reset in-flight");
+                    }
+                };
+        ROAM_HANDLER.postDelayed(pull.timeoutTask, ROAM_PULL_TIMEOUT);
+        new Thread(
+                () -> {
+                    List<RecentContact> contacts;
+                    try {
+                        contacts = NIMClient.getService(MsgService.class).queryRecentContactsBlock();
+                    } catch (Exception e) {
+                        ALog.e(LIB_TAG, TAG, "pullRoamingHistory:queryRecent:" + e.getMessage());
+                        resetRoamPull(pull);
+                        return;
+                    }
+                    if (contacts == null || contacts.isEmpty()) {
+                        ALog.d(LIB_TAG, TAG, "pullRoamingHistory:no recent contacts");
+                        // 会话还没同步下来，复位状态，允许下次 Complete 再试
+                        resetRoamPull(pull);
+                        return;
+                    }
+                    MsgService service = NIMClient.getService(MsgService.class);
+                    pull.pending.set(contacts.size());
+                    for (RecentContact contact : contacts) {
+                        if (contact == null || TextUtils.isEmpty(contact.getContactId())) {
+                            onRoamDone(pull);
+                            continue;
+                        }
+                        final String sessionId = contact.getContactId();
+                        IMMessage anchor =
+                                MessageBuilder.createEmptyMessage(
+                                        sessionId, contact.getSessionType(), System.currentTimeMillis());
+                        try {
+                            service.pullMessageHistory(anchor, 100, true)
+                                    .setCallback(
+                                            new RequestCallback<List<IMMessage>>() {
+                                                @Override
+                                                public void onSuccess(List<IMMessage> param) {
+                                                    ALog.d(
+                                                            LIB_TAG,
+                                                            TAG,
+                                                            "pullRoamingHistory:ok " + sessionId
+                                                                    + " size=" + (param == null ? 0 : param.size()));
+                                                    onRoamDone(pull);
+                                                }
+
+                                                @Override
+                                                public void onFailed(int code) {
+                                                    ALog.e(
+                                                            LIB_TAG,
+                                                            TAG,
+                                                            "pullRoamingHistory:failed " + code + " " + sessionId);
+                                                    onRoamDone(pull);
+                                                }
+
+                                                @Override
+                                                public void onException(Throwable exception) {
+                                                    ALog.e(
+                                                            LIB_TAG,
+                                                            TAG,
+                                                            "pullRoamingHistory:exception " + exception);
+                                                    onRoamDone(pull);
+                                                }
+                                            });
+                        } catch (Exception e) {
+                            ALog.e(LIB_TAG, TAG, "pullRoamingHistory:pull:" + e.getMessage());
+                            onRoamDone(pull);
+                        }
+                    }
+                },
+                "PullRoamingHistory")
+                .start();
+    }
+
+    /** 提前结束（查不到会话 / 异常）：只复位状态，不额外触发会话刷新 */
+    private void resetRoamPull(RoamPull pull) {
+        if (pull.isCurrent() && ROAM_PULL_IN_FLIGHT.compareAndSet(true, false)) {
+            ROAM_HANDLER.removeCallbacks(pull.timeoutTask);
+        }
+    }
+
+    /** 幂等收尾：只有当前批次才负责取消超时和刷新会话 */
+    private void onRoamDone(RoamPull pull) {
+        if (pull.pending.decrementAndGet() != 0 || !pull.isCurrent()) {
+            return;
+        }
+        if (ROAM_PULL_IN_FLIGHT.compareAndSet(true, false)) {
+            ROAM_HANDLER.removeCallbacks(pull.timeoutTask);
+            refreshConversationAfterRoam(3);
+        }
+    }
+
+    /** 等 SDK 把漫游消息写完本地库后再刷新；queryConversation 有 hasStart 锁，被占用时短延迟重试 */
+    private void refreshConversationAfterRoam(int retry) {
+        if (cleared || retry <= 0) {
+            return;
+        }
+        mainHandler.postDelayed(
+                () -> {
+                    if (cleared) {
+                        return;
+                    }
+                    if (hasStart) {
+                        refreshConversationAfterRoam(retry - 1);
+                    } else {
+                        queryConversation(null);
+                    }
+                },
+                500);
+    }
+
     public ConversationViewModel() {
+        ContactObserverRepo.registerLoginSyncObserver(loginSyncObserver);
         // register observer
         ConversationObserverRepo.registerSessionChangedObserver(changeObserver);
         ConversationObserverRepo.registerSessionDeleteObserver(deleteObserver);
@@ -264,6 +445,9 @@ public class ConversationViewModel extends BaseViewModel {
     public void fetchConversation() {
         XKitRouter.withKey(RouterConstant.PATH_CHAT_AIT_NOTIFY_ACTION).navigate();
         queryConversation(null);
+        // 登录同步 Complete 是一次性事件，可能早于会话列表 ViewModel 创建；首屏再补拉一次，
+        // 进程级 ROAM_PULL_IN_FLIGHT 会与 Complete 触发的那次去重。
+        pullRoamingHistory();
     }
 
     public void loadMore(ConversationBean data) {
@@ -328,7 +512,8 @@ public class ConversationViewModel extends BaseViewModel {
         ConversationRepo.deleteSession(
                 data.infoData.getContactId(),
                 data.infoData.getSessionType(),
-                DeleteTypeEnum.LOCAL_AND_REMOTE,
+                // 只删本地会话，保留云端漫游记录，否则换端登录再也拉不回历史消息
+                DeleteTypeEnum.LOCAL,
                 true,
                 new FetchCallback<Void>() {
                     @Override
@@ -569,7 +754,10 @@ public class ConversationViewModel extends BaseViewModel {
 
     @Override
     protected void onCleared() {
+        cleared = true;
+        mainHandler.removeCallbacksAndMessages(null);
         super.onCleared();
+        ContactObserverRepo.unregisterLoginSyncObserver(loginSyncObserver);
         ConversationObserverRepo.unregisterSessionDeleteObserver(deleteObserver);
         ConversationObserverRepo.unregisterSessionChangedObserver(changeObserver);
         ContactObserverRepo.unregisterUserInfoObserver(userInfoObserver);

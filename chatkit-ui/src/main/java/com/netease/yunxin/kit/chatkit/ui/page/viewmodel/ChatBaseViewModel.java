@@ -42,6 +42,7 @@ import com.netease.nimlib.sdk.msg.model.IMMessage;
 import com.netease.nimlib.sdk.msg.model.MsgPinOption;
 import com.netease.nimlib.sdk.msg.model.MsgPinSyncResponseOption;
 import com.netease.nimlib.sdk.msg.model.MsgPinSyncResponseOptionWrapper;
+import com.netease.nimlib.sdk.msg.model.QueryDirectionEnum;
 import com.netease.nimlib.sdk.msg.model.RevokeMsgNotification;
 import com.netease.yunxin.kit.alog.ALog;
 import com.netease.yunxin.kit.chatkit.map.ChatLocationBean;
@@ -103,6 +104,7 @@ import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import retrofit2.Call;
 import retrofit2.Response;
@@ -152,6 +154,8 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
     protected boolean hasLoadMessage = false;
 
     private final int messagePageSize = 100;
+    /** 首屏与下拉刷新可能对同一会话并发触发云端补拉，做一次去重 */
+    private final AtomicBoolean roamPullInFlight = new AtomicBoolean(false);
     private final String Orientation_Vertical = "90";
 
     List<GroupInfoBean> memberList = new ArrayList<>();
@@ -1017,13 +1021,18 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
                     new FetchCallback<MessageDynamicallyResult>() {
                         @Override
                         public void onSuccess(@Nullable MessageDynamicallyResult result) {
-                            if (result != null) {
-                                if (result.getMessageList() != null) {
-                                    Collections.reverse(result.getMessageList());
-                                    filterHistoryMessages(result.getMessageList());
-                                }
+                            List<IMMessageInfo> messages =
+                                    result == null ? null : result.getMessageList();
+                            if (messages != null && !messages.isEmpty()) {
+                                Collections.reverse(messages);
+                                filterHistoryMessages(messages);
                                 fetchPinInfo();
-                                onListFetchSuccess(result.getMessageList(), GetMessageDirectionEnum.FORWARD);
+                                onListFetchSuccess(messages, GetMessageDirectionEnum.FORWARD);
+                            } else {
+                                // 换端登录首屏本地无消息时，Finish 会把 hasMoreForwardMessages 置 false，
+                                // 下拉加载再也不会触发；这里先从云端漫游补一页并落库。
+                                ALog.d(LIB_TAG, TAG, "initFetch:empty, pull roam history");
+                                pullRoamHistoryForward(null, true);
                             }
                             if (!hasLoadMessage) {
                                 hasLoadMessage = true;
@@ -1033,11 +1042,13 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
                         @Override
                         public void onFailed(int code) {
                             ALog.d(LIB_TAG, TAG, "initFetch:getMessagesDynamically:onFailed" + code);
+                            pullRoamHistoryForward(null, true, code);
                         }
 
                         @Override
                         public void onException(@Nullable Throwable exception) {
                             ALog.d(LIB_TAG, TAG, "initFetch:getMessagesDynamically:onException");
+                            pullRoamHistoryForward(null, true, ChatKitUIConstant.ERROR_CODE_FETCH_MSG);
                         }
                     });
         } else {
@@ -1133,31 +1144,138 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
                 new FetchCallback<MessageDynamicallyResult>() {
                     @Override
                     public void onSuccess(@Nullable MessageDynamicallyResult result) {
-                        if (result != null && result.getMessageList() != null) {
+                        List<IMMessageInfo> messages =
+                                result == null ? null : result.getMessageList();
+                        if (messages != null && !messages.isEmpty()) {
                             if (direction == GetMessageDirectionEnum.FORWARD) {
-                                Collections.reverse(result.getMessageList());
+                                Collections.reverse(messages);
                             }
-                            filterHistoryMessages(result.getMessageList());
-                            ALog.d(LIB_TAG, TAG, "fetchMoreMessage,reverse:" + result.getMessageList().size());
-                            onListFetchSuccess(anchor, needToScrollEnd, result.getMessageList(), direction);
+                            filterHistoryMessages(messages);
+                            ALog.d(LIB_TAG, TAG, "fetchMoreMessage,reverse:" + messages.size());
+                            onListFetchSuccess(anchor, needToScrollEnd, messages, direction);
+                            return;
+                        }
+                        // 本地库已翻到头：下拉加载更早历史时再从云端漫游补一页，落库后回填列表
+                        if (direction == GetMessageDirectionEnum.FORWARD) {
+                            pullRoamHistoryForward(anchor, needToScrollEnd);
+                        } else {
+                            onListFetchSuccess(anchor, needToScrollEnd, new ArrayList<>(), direction);
                         }
                     }
 
                     @Override
                     public void onFailed(int code) {
-                        onListFetchFailed(code);
                         ALog.d(LIB_TAG, TAG, "fetchMoreMessage:" + code);
+                        // 本地动态查询失败（控制台开关 / 索引异常）时，仍尝试云端漫游补拉
+                        if (direction == GetMessageDirectionEnum.FORWARD) {
+                            pullRoamHistoryForward(anchor, needToScrollEnd, code);
+                        } else {
+                            onListFetchFailed(code);
+                        }
                     }
 
                     @Override
                     public void onException(@Nullable Throwable exception) {
-                        onListFetchFailed(ChatKitUIConstant.ERROR_CODE_FETCH_MSG);
+                        ALog.d(LIB_TAG, TAG, "fetchMoreMessage:onException");
+                        if (direction == GetMessageDirectionEnum.FORWARD) {
+                            pullRoamHistoryForward(
+                                    anchor, needToScrollEnd, ChatKitUIConstant.ERROR_CODE_FETCH_MSG);
+                        } else {
+                            onListFetchFailed(ChatKitUIConstant.ERROR_CODE_FETCH_MSG);
+                        }
                     }
                 });
     }
 
     public void fetchMoreMessage(IMMessage anchor, GetMessageDirectionEnum direction) {
         fetchMoreMessage(anchor, direction, true);
+    }
+
+    /**
+     * 下拉刷新到本地库尽头后，用云端漫游再补一页更早的消息。
+     * ChatRepo.fetchHistoryMessage 内部走 pullMessageHistoryEx(..., persist=true)，会写入本地库，
+     * 因此本次回填后，下次下拉 / 首屏 getMessagesDynamically 也能查到这批消息。
+     */
+    private void pullRoamHistoryForward(IMMessage anchor, boolean needToScrollEnd) {
+        pullRoamHistoryForward(anchor, needToScrollEnd, 0);
+    }
+
+    private void pullRoamHistoryForward(
+            IMMessage anchor, boolean needToScrollEnd, int fallbackErrorCode) {
+        if (!roamPullInFlight.compareAndSet(false, true)) {
+            ALog.d(LIB_TAG, TAG, "fetchMoreMessage:roamPull:skip, in flight");
+            // 不能静默返回：UI 必须拿到一次加载结果，否则聊天页既没数据也不结束加载态，内容会空白。
+            // 注意这里不能释放 in-flight 标记，那把锁属于正在进行的那次补拉。
+            new Handler(Looper.getMainLooper())
+                    .post(
+                            () ->
+                                    onListFetchSuccess(
+                                            anchor,
+                                            needToScrollEnd,
+                                            new ArrayList<>(),
+                                            GetMessageDirectionEnum.FORWARD));
+            return;
+        }
+        IMMessage roamAnchor =
+                anchor != null
+                        ? anchor
+                        : MessageBuilder.createEmptyMessage(
+                                mSessionId, mSessionType, System.currentTimeMillis());
+        ALog.d(LIB_TAG, TAG, "fetchMoreMessage:roamPull,anchor=" + roamAnchor.getUuid());
+        ChatRepo.fetchHistoryMessage(
+                roamAnchor,
+                0L,
+                messagePageSize,
+                QueryDirectionEnum.QUERY_OLD,
+                new FetchCallback<List<IMMessageInfo>>() {
+                    @Override
+                    public void onSuccess(@Nullable List<IMMessageInfo> param) {
+                        List<IMMessageInfo> messages =
+                                param == null ? new ArrayList<>() : new ArrayList<>(param);
+                        Collections.reverse(messages);
+                        filterHistoryMessages(messages);
+                        ALog.d(LIB_TAG, TAG, "fetchMoreMessage:roamPull:ok,size=" + messages.size());
+                        postRoamResult(anchor, needToScrollEnd, messages);
+                    }
+
+                    @Override
+                    public void onFailed(int code) {
+                        ALog.e(LIB_TAG, TAG, "fetchMoreMessage:roamPull:failed " + code);
+                        postRoamFailure(anchor, needToScrollEnd, fallbackErrorCode, code);
+                    }
+
+                    @Override
+                    public void onException(@Nullable Throwable exception) {
+                        ALog.e(LIB_TAG, TAG, "fetchMoreMessage:roamPull:exception " + exception);
+                        postRoamFailure(
+                                anchor,
+                                needToScrollEnd,
+                                fallbackErrorCode,
+                                ChatKitUIConstant.ERROR_CODE_FETCH_MSG);
+                    }
+                });
+    }
+
+    /** 云端回调线程不确定，统一切主线程再更新 LiveData；空结果也要给 UI LoadStatus.Finish 收起加载态 */
+    private void postRoamResult(
+            IMMessage anchor, boolean needToScrollEnd, List<IMMessageInfo> messages) {
+        roamPullInFlight.set(false);
+        new Handler(Looper.getMainLooper())
+                .post(
+                        () ->
+                                onListFetchSuccess(
+                                        anchor, needToScrollEnd, messages, GetMessageDirectionEnum.FORWARD));
+    }
+
+    /** 本地查询本来就失败时保留错误提示，否则用空结果收起加载态 */
+    private void postRoamFailure(
+            IMMessage anchor, boolean needToScrollEnd, int fallbackErrorCode, int roamCode) {
+        roamPullInFlight.set(false);
+        if (fallbackErrorCode != 0) {
+            new Handler(Looper.getMainLooper()).post(() -> onListFetchFailed(roamCode));
+        } else {
+            postRoamResult(anchor, needToScrollEnd, new ArrayList<>());
+        }
     }
 
     public void fetchMessageListBothDirect(IMMessage anchor) {
@@ -1239,8 +1357,11 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
                             && msgBean.sendUserName != null
                             && msgBean.receiveUserName != null
                             && msgBean.receiveUserId != null) {
-                        if (!msgBean.sendUserId.equals(DataUtil.getUserid())
-                                && !msgBean.receiveUserId.equals(DataUtil.getUserid())) {
+                        // 漫游同步期间账号可能还没就绪，此时不做过滤，避免误删展示列表中的消息
+                        String account = IMKitClient.account();
+                        if (!TextUtils.isEmpty(account)
+                                && !msgBean.sendUserId.equals(account)
+                                && !msgBean.receiveUserId.equals(account)) {
                             iterator.remove();
                         }
                     }

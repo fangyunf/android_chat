@@ -294,7 +294,12 @@ public class IMApplication extends MultiDexApplication {
 
                             if (msgBean.sendUserId != null && msgBean.sendUserName != null && msgBean.receiveUserName != null && msgBean.receiveUserId != null) {
                                 {
-                                    if (msgBean.sendUserId.equals(DataUtil.getUserid()) || msgBean.receiveUserId.equals(DataUtil.getUserid())) {
+                                    String account = IMKitClient.account();
+                                    if (TextUtils.isEmpty(account)) {
+                                        // 漫游/离线消息同步期间账号可能尚未就绪，不过滤，避免消息被 SDK 丢弃
+                                        return false;
+                                    }
+                                    if (msgBean.sendUserId.equals(account) || msgBean.receiveUserId.equals(account)) {
                                         return false;
                                     }
                                     return true;
