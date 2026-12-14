@@ -65,7 +65,6 @@ public class IMUtil {
 
                     @Override
                     public void onSuccess(@Nullable LoginInfo data) {
-                        ChatHistoryCleaner.scheduleClear();
                         showMainActivityAndFinish(context);
                     }
                 });
@@ -79,8 +78,13 @@ public class IMUtil {
                     @Override
                     public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
                         UserBean userBean = new Gson().fromJson((String) body.data, UserBean.class);
+                        if (userBean == null || userBean.userId == null || userBean.userId.isEmpty()) {
+                            return;
+                        }
                         DataUtil.putUserInfo(userBean);
-                        DataUtil.putToken(userBean.token);
+                        if (userBean.token != null) {
+                            DataUtil.putToken(userBean.token);
+                        }
                         DataUtil.addLoginUserInfoList(userBean);
 
                     }

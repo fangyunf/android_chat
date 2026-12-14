@@ -19,8 +19,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * 群聊本地记录只保留近 3 天；私聊不清空。
- * 使用 NIM MsgService.deleteRangeHistory 按会话删除指定时间段的本地消息。
+ * 历史记录清理器（已停用）。
+ * 需求：切换账号或重新登录不要清除历史记录，因此不再按 3 天删除本地消息。
+ * 原有实现：使用 NIM MsgService.deleteRangeHistory 按会话删除指定时间段的本地消息。
  */
 public final class ChatHistoryCleaner {
 
@@ -106,9 +107,12 @@ public final class ChatHistoryCleaner {
                 .start();
     }
 
-    /** Application / 登录成功后调用：未成功则延迟重试。 */
+    /**
+     * 需求：切换账号或重新登录都不要清除本地历史记录，因此不再执行 3 天清理。
+     * 保留入口以兼容 Application / 首页 / 登录成功等已有调用点。
+     */
     public static void scheduleClear() {
-        clearOldHistoryIfNeeded();
+        // no-op：不清除任何本地聊天记录
     }
 
     private static void scheduleRetry() {

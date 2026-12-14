@@ -140,7 +140,6 @@ public class ConversationAdapter extends RecyclerView.Adapter<BaseViewHolder> {
             return;
         }
         ALog.d(LIB_TAG, TAG, "update" + data.infoData.getContactId());
-        int position = layoutManager.findFirstVisibleItemPosition();
         int removeIndex = -1;
         for (int j = 0; j < conversationList.size(); j++) {
             if (data.equals(conversationList.get(j))) {
@@ -181,7 +180,7 @@ public class ConversationAdapter extends RecyclerView.Adapter<BaseViewHolder> {
                 notifyItemInserted(insertIndex);
             }
         }
-        layoutManager.scrollToPosition(position);
+        // 收到新消息不主动滚动：保持当前滚动位置，避免列表跳回顶部
     }
 
     public void updateUserInfo(List<UserInfo> data) {

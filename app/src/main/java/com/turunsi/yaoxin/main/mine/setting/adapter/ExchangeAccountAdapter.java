@@ -1,6 +1,7 @@
 package com.turunsi.yaoxin.main.mine.setting.adapter;
 
 import android.content.Context;
+import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -42,16 +43,19 @@ public class ExchangeAccountAdapter extends BaseQuickAdapter<UserBean, QuickView
         if (getItemViewType(i) == TYPE_FOOTER) {
 
         } else {
+            if (orderListBean == null) {
+                return;
+            }
             quickViewHolder.setText(R.id.item_set_exchange_account_list_cell_name_tv, orderListBean.username)
                     .setText(R.id.item_set_exchange_account_list_cell_id_tv, "ID：" + orderListBean.memberCode);
             RoundedImageView iv = quickViewHolder.getView(R.id.item_set_exchange_account_list_cell_head_iv);
             TextView dangqianTv = quickViewHolder.getView(R.id.item_set_exchange_account_list_cell_current_tv);
+            TextView deleteTv = quickViewHolder.getView(R.id.item_set_exchange_account_list_cell_delete_tv);
             GlideUtil.yh_loadImage(iv.getContext(), iv, orderListBean.avatar);
-            if (orderListBean.userId.equals(DataUtil.getUserid())) {
-                dangqianTv.setVisibility(View.VISIBLE);
-            } else {
-                dangqianTv.setVisibility(View.GONE);
-            }
+            boolean current = TextUtils.equals(orderListBean.userId, DataUtil.getUserid());
+            dangqianTv.setVisibility(current ? View.VISIBLE : View.GONE);
+            // 当前在线账号不允许从列表删除，其余账号显示「删除」
+            deleteTv.setVisibility(current ? View.GONE : View.VISIBLE);
         }
     }
 

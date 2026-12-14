@@ -1013,7 +1013,7 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
     public void initFetch(IMMessage anchor, boolean needToScrollEnd) {
         ALog.d(LIB_TAG, TAG, "initFetch:" + (anchor == null ? "null" : anchor.getUuid()));
         registerObservers();
-        // 进群聊先清本地 3 天前记录，避免云端漫游写回后又展示出来
+        // 保留历史记录：不再在进群聊时清理本地消息
         purgeTeamHistoryOlderThanKeep();
         if (anchor == null) {
             GetMessagesDynamicallyParam dynamicallyParam =
@@ -1184,7 +1184,8 @@ public abstract class ChatBaseViewModel extends BaseViewModel {
     }
 
     private boolean isTeamHistoryLimited() {
-        return mSessionType == SessionTypeEnum.Team;
+        // 需求：切换账号或重新登录不要清除历史记录，不再按 3 天截断群聊历史
+        return false;
     }
 
     private long teamHistoryFromTime() {

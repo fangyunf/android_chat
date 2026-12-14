@@ -4,6 +4,7 @@ import androidx.annotation.NonNull;
 
 
 import com.google.gson.Gson;
+import com.yaoxin.appbase.model.UserBean;
 import com.yaoxin.appbase.utils.AESUtil;
 import com.yaoxin.appbase.utils.DataUtil;
 import com.yaoxin.appbase.utils.YunxinIdAesKey;
@@ -27,6 +28,11 @@ public class TokenInterceptor implements Interceptor {
     public Response intercept(@NonNull Chain chain) throws IOException {
         Request original = chain.request();
         RequestBody originalBody = original.body();
+        // 切换账号期间本地凭证可能处于重置状态，这里做空安全，避免后台线程空指针
+        String token = DataUtil.getToken();
+        UserBean user = DataUtil.getUserInfo();
+        String phone = user == null ? null : user.phoneNo;
+        boolean hasAuth = token != null && !token.isEmpty() && phone != null && !phone.isEmpty();
 //        if (originalBody.contentType().subtype().equals("form-data")) {
 //            return chain.proceed(original);
 //        }
@@ -46,9 +52,9 @@ public class TokenInterceptor implements Interceptor {
             RequestBody newRequestBody = RequestBody.create(newBody, originalBody.contentType());
 
             Request.Builder builder = original.newBuilder();
-            if (!DataUtil.getToken().isEmpty() && !DataUtil.getUserInfo().phoneNo.isEmpty()) {
-                builder.addHeader("Authorization", DataUtil.getToken());
-                builder.addHeader("phone", DataUtil.getUserInfo().phoneNo);
+            if (hasAuth) {
+                builder.addHeader("Authorization", token);
+                builder.addHeader("phone", phone);
             }
             // 创建新的请求
             Request newRequest = builder
@@ -59,9 +65,9 @@ public class TokenInterceptor implements Interceptor {
         }
         //请求定制：添加请求头
         Request.Builder requestBuilder = original.newBuilder();
-        if (!DataUtil.getToken().isEmpty() && !DataUtil.getUserInfo().phoneNo.isEmpty()) {
-            requestBuilder.addHeader("Authorization", DataUtil.getToken());
-            requestBuilder.addHeader("phone", DataUtil.getUserInfo().phoneNo);
+        if (hasAuth) {
+            requestBuilder.addHeader("Authorization", token);
+            requestBuilder.addHeader("phone", phone);
         }
         original = requestBuilder.build();
         return chain.proceed(original);
