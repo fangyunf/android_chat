@@ -108,7 +108,9 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
     private View headerView;
     private RecyclerView.Adapter<RecyclerView.ViewHolder> headerAdapter;
     private EditText searchEditText; // 搜索输入框
-    /** 分页拉好友锁：避免并发把列表清空后卡住 */
+    /**
+     * 分页拉好友锁：避免并发把列表清空后卡住
+     */
     private boolean isRequestingFriendList;
 
     @Nullable
@@ -146,8 +148,7 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
                 }
                 applyNumBean = new Gson().fromJson(body.data.toString(), GroupInfoBean.class);
                 if (contactCallback != null && applyNumBean != null) {
-                    contactCallback.updateUnreadCount(
-                            applyNumBean.friendApplyNum + applyNumBean.groupApplyNum);
+                    contactCallback.updateUnreadCount(applyNumBean.friendApplyNum + applyNumBean.groupApplyNum);
                 }
                 updateHeaderBadge();
                 if (headerAdapter != null && isAdded() && getView() != null) {
@@ -243,13 +244,9 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
                 if (page == 1) {
                     mContactModels.clear();
                 }
-                List<GroupInfoBean> tempBeanList =
-                        com.yaoxin.appbase.utils.ApiDataParseUtil.parseFriendPage(
-                                body == null ? null : body.data);
+                List<GroupInfoBean> tempBeanList = com.yaoxin.appbase.utils.ApiDataParseUtil.parseFriendPage(body == null ? null : body.data);
                 for (GroupInfoBean tempBean : tempBeanList) {
-                    if (tempBean != null
-                            && tempBean.userId != null
-                            && !tempBean.userId.equals(DataUtil.getKeFuId())) {
+                    if (tempBean != null && tempBean.userId != null && !tempBean.userId.equals(DataUtil.getKeFuId())) {
                         mContactModels.add(tempBean);
                     }
                 }
@@ -276,19 +273,17 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
      * 好友分页全部拉取完成后的处理：排序、备份搜索源、同步 DataUtil、刷新列表/搜索态。
      */
     private void onFriendListPagedLoadComplete() {
-        Collections.sort(
-                mContactModels,
-                new Comparator<GroupInfoBean>() {
-                    @Override
-                    public int compare(GroupInfoBean o1, GroupInfoBean o2) {
-                        if (o1 == null || o2 == null) {
-                            return 0;
-                        }
-                        String firstLetter = FirstLetterUtil.getFirstLetter(o1.name);
-                        String secondLetter = FirstLetterUtil.getFirstLetter(o2.name);
-                        return firstLetter.compareTo(secondLetter);
-                    }
-                });
+        Collections.sort(mContactModels, new Comparator<GroupInfoBean>() {
+            @Override
+            public int compare(GroupInfoBean o1, GroupInfoBean o2) {
+                if (o1 == null || o2 == null) {
+                    return 0;
+                }
+                String firstLetter = FirstLetterUtil.getFirstLetter(o1.name);
+                String secondLetter = FirstLetterUtil.getFirstLetter(o2.name);
+                return firstLetter.compareTo(secondLetter);
+            }
+        });
         mContactModelsAll = new ArrayList<>(mContactModels);
         DataUtil.setFriendInfoList(mContactModels);
 
@@ -301,24 +296,15 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
         friendAdapter.contacts = mContactModels;
         friendAdapter.setItems(mContactModels);
         Activity that = getActivity();
-        friendAdapter.setOnItemClickListener(
-                new BaseQuickAdapter.OnItemClickListener<GroupInfoBean>() {
-                    @Override
-                    public void onClick(
-                            @NonNull BaseQuickAdapter<GroupInfoBean, ?> baseQuickAdapter,
-                            @NonNull View view,
-                            int i) {
-                        GroupInfoBean friend = baseQuickAdapter.getItem(i);
-                        if (friend != null && that != null) {
-                            XKitRouter.withKey(RouterConstant.PATH_FUN_CHAT_SETTING_PAGE)
-                                    .withParam(RouterConstant.CHAT_ID_KRY, friend.userId)
-                                    .withParam("type", "1")
-                                    .withParam("friend", new Gson().toJson(friend))
-                                    .withContext(requireActivity())
-                                    .navigate();
-                        }
-                    }
-                });
+        friendAdapter.setOnItemClickListener(new BaseQuickAdapter.OnItemClickListener<GroupInfoBean>() {
+            @Override
+            public void onClick(@NonNull BaseQuickAdapter<GroupInfoBean, ?> baseQuickAdapter, @NonNull View view, int i) {
+                GroupInfoBean friend = baseQuickAdapter.getItem(i);
+                if (friend != null && that != null) {
+                    XKitRouter.withKey(RouterConstant.PATH_FUN_CHAT_SETTING_PAGE).withParam(RouterConstant.CHAT_ID_KRY, friend.userId).withParam("type", "1").withParam("friend", new Gson().toJson(friend)).withContext(requireActivity()).navigate();
+                }
+            }
+        });
 
         if (_selectIndex == 0 && headerAdapter != null && binding != null) {
             ConcatAdapter concatAdapter = new ConcatAdapter(headerAdapter, friendAdapter);
@@ -405,12 +391,7 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
             public void onClick(@NonNull BaseQuickAdapter<GroupInfoBean, ?> baseQuickAdapter, @NonNull View view, int i) {
                 GroupInfoBean friend = baseQuickAdapter.getItem(i);
                 if (friend != null) {
-                    XKitRouter.withKey(RouterConstant.PATH_FUN_CHAT_SETTING_PAGE)
-                            .withParam(RouterConstant.CHAT_ID_KRY, friend.userId)
-                            .withParam("type", "1")
-                            .withParam("friend", new Gson().toJson(friend))
-                            .withContext(requireActivity())
-                            .navigate();
+                    XKitRouter.withKey(RouterConstant.PATH_FUN_CHAT_SETTING_PAGE).withParam(RouterConstant.CHAT_ID_KRY, friend.userId).withParam("type", "1").withParam("friend", new Gson().toJson(friend)).withContext(requireActivity()).navigate();
                 }
             }
         });
@@ -495,8 +476,7 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
         // 优先刷列表里正在展示的 header，避免 setAdapter 后 headerView 字段指向旧实例
         TextView badgeTv = null;
         if (binding != null && binding.contactNewFragmentRv != null) {
-            RecyclerView.ViewHolder vh =
-                    binding.contactNewFragmentRv.findViewHolderForAdapterPosition(0);
+            RecyclerView.ViewHolder vh = binding.contactNewFragmentRv.findViewHolderForAdapterPosition(0);
             if (vh != null) {
                 badgeTv = vh.itemView.findViewById(R.id.contact_header_new_friend_num_tv);
             }
@@ -507,10 +487,7 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
         if (badgeTv == null) return;
         if (applyNumBean.friendApplyNum > 0) {
             badgeTv.setVisibility(View.VISIBLE);
-            badgeTv.setText(
-                    applyNumBean.friendApplyNum > 99
-                            ? "99+"
-                            : String.valueOf(applyNumBean.friendApplyNum));
+            badgeTv.setText(applyNumBean.friendApplyNum > 99 ? "99+" : String.valueOf(applyNumBean.friendApplyNum));
         } else {
             badgeTv.setVisibility(View.GONE);
         }
@@ -681,7 +658,13 @@ public class ContactNewFragment extends BaseFragment implements View.OnClickList
 
             Context context = getContext();
             int memberLimit = ConversationUIConstant.MAX_TEAM_MEMBER;
-            ContentListPopView contentListPopView = new ContentListPopView.Builder(context).addItem(FunPopItemFactory.getCreateAdvancedTeamItem(context, memberLimit)).addItem(FunPopItemFactory.getDivideLineItem(context)).addItem(FunPopItemFactory.getAddFriendItem(context)).addItem(FunPopItemFactory.getDivideLineItem(context)).addItem(FunPopItemFactory.getScanItem(context)).enableShadow(false).backgroundRes(com.netease.yunxin.kit.conversationkit.ui.R.drawable.fun_conversation_view_pop_bg).build();
+            ContentListPopView contentListPopView = new ContentListPopView.Builder(context)
+                    .addItem(FunPopItemFactory.getCreateAdvancedTeamItem(context, memberLimit))
+                    .addItem(FunPopItemFactory.getDivideLineItem(context))
+//                    .addItem(FunPopItemFactory.getAddFriendItem(context))
+//                    .addItem(FunPopItemFactory.getDivideLineItem(context))
+                    .addItem(FunPopItemFactory.getScanItem(context))
+                    .enableShadow(false).backgroundRes(com.netease.yunxin.kit.conversationkit.ui.R.drawable.fun_conversation_view_pop_bg).build();
             contentListPopView.showAsDropDown(v, (int) requireContext().getResources().getDimension(com.netease.yunxin.kit.conversationkit.ui.R.dimen.pop_margin_right), 0);
 
         }

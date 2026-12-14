@@ -122,10 +122,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
     }
 
     @Override
-    public View initViewAndGetRootView(
-            @NonNull LayoutInflater inflater,
-            @Nullable ViewGroup container,
-            @Nullable Bundle savedInstanceState) {
+    public View initViewAndGetRootView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
         viewBinding = FunConversationFragmentBinding.inflate(inflater, container, false);
         // 获取传递的参数
         if (getArguments() != null) {
@@ -146,13 +143,10 @@ public class FunConversationFragment extends ConversationBaseFragment {
             setupFilterBar();
         }
         viewBinding.funConversationFragmentSearchLl.setOnClickListener(v -> {
-            XKitRouter.withKey("SearchNewActivity")
-                    .withContext(requireContext())
-                    .navigate();
+            XKitRouter.withKey("SearchNewActivity").withContext(requireContext()).navigate();
         });
         StatusBarUtils.setStatusBarLightMode(getActivity(), true, true);
-        ViewGroup.MarginLayoutParams layoutParams =
-                (ViewGroup.MarginLayoutParams) viewBinding.funConversationFragmentTopLl.getLayoutParams();
+        ViewGroup.MarginLayoutParams layoutParams = (ViewGroup.MarginLayoutParams) viewBinding.funConversationFragmentTopLl.getLayoutParams();
         layoutParams.topMargin = BarUtils.getStatusBarHeight() + SizeUtils.dp2px(8);
         viewBinding.funConversationFragmentTopLl.setLayoutParams(layoutParams);
         new Timer().schedule(new TimerTask() {
@@ -191,10 +185,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
         viewBinding.funConversationFilterAllTv.setOnClickListener(v -> selectFilter(0));
         viewBinding.funConversationFilterP2pTv.setOnClickListener(v -> selectFilter(1));
         viewBinding.funConversationFilterTeamTv.setOnClickListener(v -> selectFilter(2));
-        viewBinding.funConversationSwitchAccountTv.setOnClickListener(v ->
-                XKitRouter.withKey(com.yaoxin.appbase.net.Constant.ExchangeAccountActivityKey)
-                        .withContext(requireContext())
-                        .navigate());
+        viewBinding.funConversationSwitchAccountTv.setOnClickListener(v -> XKitRouter.withKey(com.yaoxin.appbase.net.Constant.ExchangeAccountActivityKey).withContext(requireContext()).navigate());
         updateFilterSelectionUI();
         updateFilterBadges();
     }
@@ -324,123 +315,114 @@ public class FunConversationFragment extends ConversationBaseFragment {
 
     void _requestData() {
 
-        HttpUtil.apiW().customer_notice()
-                .enqueue(new CommonCallback<NetData>() {
-                    @Override
-                    public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
-                        String message = "";
-                        try {
-                            if (body != null && body.data != null) {
-                                GroupInfoBean groupInfoBean =
-                                        new Gson().fromJson(body.data.toString(), GroupInfoBean.class);
-                                if (groupInfoBean != null && groupInfoBean.content != null) {
-                                    message = groupInfoBean.content;
-                                }
-                            }
-                        } catch (Exception ignored) {
-                            message = "";
+        HttpUtil.apiW().customer_notice().enqueue(new CommonCallback<NetData>() {
+            @Override
+            public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
+                String message = "";
+                try {
+                    if (body != null && body.data != null) {
+                        GroupInfoBean groupInfoBean = new Gson().fromJson(body.data.toString(), GroupInfoBean.class);
+                        if (groupInfoBean != null && groupInfoBean.content != null) {
+                            message = groupInfoBean.content;
                         }
-                        applyNoticeBanner(message);
                     }
+                } catch (Exception ignored) {
+                    message = "";
+                }
+                applyNoticeBanner(message);
+            }
 
-                    @Override
-                    public void Failure(Call<NetData> call, Throwable t) {
-                        applyNoticeBanner("");
-                    }
-                });
+            @Override
+            public void Failure(Call<NetData> call, Throwable t) {
+                applyNoticeBanner("");
+            }
+        });
         if (_type == 1 || _type == 3) {
-            HttpUtil.apiW().group_userGroups(new RegisterBean())
-                    .enqueue(new CommonCallback<NetData>() {
-                        @Override
-                        public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
+            HttpUtil.apiW().group_userGroups(new RegisterBean()).enqueue(new CommonCallback<NetData>() {
+                @Override
+                public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
 
-                            Type type = new TypeToken<List<GroupInfoBean>>() {
-                            }.getType();
+                    Type type = new TypeToken<List<GroupInfoBean>>() {
+                    }.getType();
 
-                            List<GroupInfoBean> dataList = new Gson().fromJson(body.data.toString(), type);
+                    List<GroupInfoBean> dataList = new Gson().fromJson(body.data.toString(), type);
 
-                            for (GroupInfoBean tempGroupInfo : dataList) {
-                                boolean hasConversation = false;
-                                for (ConversationBean tempCoversation : conversationList) {
+                    for (GroupInfoBean tempGroupInfo : dataList) {
+                        boolean hasConversation = false;
+                        for (ConversationBean tempCoversation : conversationList) {
 
-                                    if (tempGroupInfo.groupId.equals((String) tempCoversation.param)) {
-                                        hasConversation = true;
-                                        break;
-                                    }
-                                }
-                                if (!hasConversation) {
-                                    sendGroupMessage(tempGroupInfo.groupId);
-                                }
+                            if (tempGroupInfo.groupId.equals((String) tempCoversation.param)) {
+                                hasConversation = true;
+                                break;
                             }
                         }
-
-                        @Override
-                        public void Failure(Call<NetData> call, Throwable t) {
-
+                        if (!hasConversation) {
+                            sendGroupMessage(tempGroupInfo.groupId);
                         }
-                    });
+                    }
+                }
+
+                @Override
+                public void Failure(Call<NetData> call, Throwable t) {
+
+                }
+            });
         }
 
         if (_type == 0 || _type == 3) {
-            HttpUtil.apiW().customer_systemAppUser(new RegisterBean())
-                    .enqueue(new CommonCallback<NetData>() {
-                        @Override
-                        public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
+            HttpUtil.apiW().customer_systemAppUser(new RegisterBean()).enqueue(new CommonCallback<NetData>() {
+                @Override
+                public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
 
-                            UserBean kefuBean =
-                                    com.yaoxin.appbase.utils.ApiDataParseUtil.parseKefuUser(
-                                            body == null ? null : body.data);
-                            String kefuId = kefuBean == null ? "" : kefuBean.userId;
-                            String kefuMemberCode =
-                                    kefuBean == null ? "" : kefuBean.memberCode;
-                            if (TextUtils.isEmpty(kefuId) && kefuBean != null && kefuBean.id > 0) {
-                                kefuId = String.valueOf(kefuBean.id);
-                            }
-                            if (TextUtils.isEmpty(kefuId)) {
-                                return;
-                            }
-                            DataUtil.putKeFuId(kefuId);
-                            if (!TextUtils.isEmpty(kefuMemberCode)) {
-                                DataUtil.putKeFuMemberCode(kefuMemberCode);
-                            }
-                            requestKefu(kefuId, kefuMemberCode);
+                    UserBean kefuBean = com.yaoxin.appbase.utils.ApiDataParseUtil.parseKefuUser(body == null ? null : body.data);
+                    String kefuId = kefuBean == null ? "" : kefuBean.userId;
+                    String kefuMemberCode = kefuBean == null ? "" : kefuBean.memberCode;
+                    if (TextUtils.isEmpty(kefuId) && kefuBean != null && kefuBean.id > 0) {
+                        kefuId = String.valueOf(kefuBean.id);
+                    }
+                    if (TextUtils.isEmpty(kefuId)) {
+                        return;
+                    }
+                    DataUtil.putKeFuId(kefuId);
+                    if (!TextUtils.isEmpty(kefuMemberCode)) {
+                        DataUtil.putKeFuMemberCode(kefuMemberCode);
+                    }
+                    requestKefu(kefuId, kefuMemberCode);
 
-                            String xiaozhushouId = "10086";
-                            DataUtil.putXiaoZhuShouId(xiaozhushouId);
+                    String xiaozhushouId = "10086";
+                    DataUtil.putXiaoZhuShouId(xiaozhushouId);
 
-                            boolean hasKefu = false;
-                            boolean hasXiaoZhushou = false;
+                    boolean hasKefu = false;
+                    boolean hasXiaoZhushou = false;
 
-                            for (ConversationBean tempBean :
-                                    conversationList) {
-                                if (tempBean.infoData.getContactId().equals(kefuId)) {
-                                    hasKefu = true;
+                    for (ConversationBean tempBean : conversationList) {
+                        if (tempBean.infoData.getContactId().equals(kefuId)) {
+                            hasKefu = true;
 
-                                }
-                            }
-                            for (ConversationBean tempBean :
-                                    conversationList) {
-                                if (tempBean.infoData.getContactId().equals(xiaozhushouId)) {
-                                    hasXiaoZhushou = true;
+                        }
+                    }
+                    for (ConversationBean tempBean : conversationList) {
+                        if (tempBean.infoData.getContactId().equals(xiaozhushouId)) {
+                            hasXiaoZhushou = true;
 
-                                }
-                            }
+                        }
+                    }
 //                            if (!hasKefu) {
 //                                sendMessage(kefuId);
 //                            }
 
-                            if (!hasXiaoZhushou) {
-                                sendMessage(xiaozhushouId);
-                            }
+                    if (!hasXiaoZhushou) {
+                        sendMessage(xiaozhushouId);
+                    }
 
-                            loadFriendList();
-                        }
+                    loadFriendList();
+                }
 
-                        @Override
-                        public void Failure(Call<NetData> call, Throwable t) {
+                @Override
+                public void Failure(Call<NetData> call, Throwable t) {
 
-                        }
-                    });
+                }
+            });
         }
     }
 
@@ -542,13 +524,9 @@ public class FunConversationFragment extends ConversationBaseFragment {
                 if (page == 1) {
                     mContactModels = new ArrayList<>();
                 }
-                List<GroupInfoBean> tempList =
-                        com.yaoxin.appbase.utils.ApiDataParseUtil.parseFriendPage(
-                                body == null ? null : body.data);
+                List<GroupInfoBean> tempList = com.yaoxin.appbase.utils.ApiDataParseUtil.parseFriendPage(body == null ? null : body.data);
                 for (GroupInfoBean tempBean : tempList) {
-                    if (tempBean != null
-                            && tempBean.userId != null
-                            && !tempBean.userId.equals(DataUtil.getKeFuId())) {
+                    if (tempBean != null && tempBean.userId != null && !tempBean.userId.equals(DataUtil.getKeFuId())) {
                         mContactModels.add(tempBean);
                     }
                 }
@@ -603,30 +581,23 @@ public class FunConversationFragment extends ConversationBaseFragment {
         // 已是好友则跳过（好友列表可能尚未刷新，再按会话兜底）
         List<GroupInfoBean> friends = DataUtil.getFriendInfoList();
         for (GroupInfoBean friend : friends) {
-            if (friend != null
-                    && !TextUtils.isEmpty(friend.userId)
-                    && friend.userId.equals(kefuId)) {
+            if (friend != null && !TextUtils.isEmpty(friend.userId) && friend.userId.equals(kefuId)) {
                 return;
             }
         }
         RegisterBean bean = new RegisterBean();
         bean.memberCode = kefuMemberCode;
         bean.msg = "客服";
-        HttpUtil.apiW()
-                .friends_addFriends(bean)
-                .enqueue(
-                        new CommonCallback<NetData>() {
-                            @Override
-                            public void Successful(
-                                    Call<NetData> call, Response<NetData> response, NetData body) {
-                                NIMClient.getService(MsgService.class)
-                                        .clearChattingHistory(kefuId, SessionTypeEnum.P2P);
-                            }
+        HttpUtil.apiW().friends_addFriends(bean).enqueue(new CommonCallback<NetData>() {
+            @Override
+            public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
+                NIMClient.getService(MsgService.class).clearChattingHistory(kefuId, SessionTypeEnum.P2P);
+            }
 
-                            @Override
-                            public void Failure(Call<NetData> call, Throwable t) {
-                            }
-                        });
+            @Override
+            public void Failure(Call<NetData> call, Throwable t) {
+            }
+        });
     }
 
     private void sendMessage(String account) {
@@ -640,8 +611,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
         config.enableUnreadCount = false; // 自定义消息不计入未读数
 
         // 构建自定义消息
-        IMMessage message = MessageBuilder.createCustomMessage(account, SessionTypeEnum.P2P, null,
-                null, config, null);
+        IMMessage message = MessageBuilder.createCustomMessage(account, SessionTypeEnum.P2P, null, null, config, null);
 
 
         message.setConfig(config);
@@ -678,8 +648,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
         config.enableUnreadCount = false; // 自定义消息不计入未读数
 
         // 构建自定义消息
-        IMMessage message = MessageBuilder.createCustomMessage(account, SessionTypeEnum.Team, null,
-                null, config, null);
+        IMMessage message = MessageBuilder.createCustomMessage(account, SessionTypeEnum.Team, null, null, config, null);
 //    IMMessage message1 = MessageBuilder.createEmptyMessage()
 
         message.setConfig(config);
@@ -757,10 +726,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
                 @NonNull
                 @Override
                 public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-                    View v = LayoutInflater.from(parent.getContext()).inflate(
-                            R.layout.fun_conversation_view_top_holder,
-                            parent,
-                            false);
+                    View v = LayoutInflater.from(parent.getContext()).inflate(R.layout.fun_conversation_view_top_holder, parent, false);
                     return new RecyclerView.ViewHolder(v) {
                     };
                 }
@@ -779,11 +745,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
                         }
                     }
                     // 头像点击（或整个头部）跳转到系统公告页
-                    holder.itemView.setOnClickListener(v ->
-                            FunSystem_Notice_New_Activity.start(
-                                    FunSystem_Notice_New_Activity.class,
-                                    v.getContext(),
-                                    null));
+                    holder.itemView.setOnClickListener(v -> FunSystem_Notice_New_Activity.start(FunSystem_Notice_New_Activity.class, v.getContext(), null));
                 }
 
                 @Override
@@ -809,10 +771,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
         viewBinding.funConversationFragmentKefuIv.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                XKitRouter.withKey(RouterConstant.PATH_FUN_CHAT_P2P_PAGE)
-                        .withParam(RouterConstant.CHAT_ID_KRY, DataUtil.getKeFuId())
-                        .withContext(getContext())
-                        .navigate();
+                XKitRouter.withKey(RouterConstant.PATH_FUN_CHAT_P2P_PAGE).withParam(RouterConstant.CHAT_ID_KRY, DataUtil.getKeFuId()).withContext(getContext()).navigate();
             }
         });
 
@@ -821,18 +780,11 @@ public class FunConversationFragment extends ConversationBaseFragment {
             public void onClick(View v) {
                 Context context = getContext();
                 int memberLimit = ConversationUIConstant.MAX_TEAM_MEMBER;
-                ContentListPopView contentListPopView =
-                        new ContentListPopView.Builder(context)
-                                .addItem(FunPopItemFactory.getCreateAdvancedTeamItem(context, memberLimit))
-                                .addItem(FunPopItemFactory.getDivideLineItem(context))
-                                .addItem(FunPopItemFactory.getAddFriendItem(context))
-                                .addItem(FunPopItemFactory.getDivideLineItem(context))
-                                .addItem(FunPopItemFactory.getScanItem(context))
-                                .enableShadow(false)
-                                .backgroundRes(R.drawable.fun_conversation_view_pop_bg)
-                                .build();
-                contentListPopView.showAsDropDown(
-                        v, (int) requireContext().getResources().getDimension(R.dimen.pop_margin_right), 0);
+                ContentListPopView contentListPopView = new ContentListPopView.Builder(context).addItem(FunPopItemFactory.getCreateAdvancedTeamItem(context, memberLimit)).addItem(FunPopItemFactory.getDivideLineItem(context))
+                        //.addItem(FunPopItemFactory.getAddFriendItem(context))
+                        //.addItem(FunPopItemFactory.getDivideLineItem(context))
+                        .addItem(FunPopItemFactory.getScanItem(context)).enableShadow(false).backgroundRes(R.drawable.fun_conversation_view_pop_bg).build();
+                contentListPopView.showAsDropDown(v, (int) requireContext().getResources().getDimension(R.dimen.pop_margin_right), 0);
             }
         });
 
@@ -848,10 +800,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
 
     void doOptWithIndex(int index) {
         if (index == 0) {
-            XKitRouter.withKey(com.yaoxin.appbase.net.Constant.FunSelected_User_ActivityKey)
-                    .withContext(getContext())
-                    .withParam("type", "1")
-                    .navigate();
+            XKitRouter.withKey(com.yaoxin.appbase.net.Constant.FunSelected_User_ActivityKey).withContext(getContext()).withParam("type", "1").navigate();
         } else if (index == 1) {
 
         } else if (index == 2) {
@@ -978,8 +927,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
             final int indent = SizeUtils.dp2px(76);
 
             @Override
-            public void onDrawOver(
-                    @NonNull Canvas canvas, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+            public void onDrawOver(@NonNull Canvas canvas, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
                 int left = parent.getPaddingLeft() + indent;
                 int right = parent.getWidth() - parent.getPaddingRight();
 
@@ -993,8 +941,7 @@ public class FunConversationFragment extends ConversationBaseFragment {
                     int bottom = top + topPadding;
 
                     Paint paint = new Paint();
-                    paint.setColor(
-                            parent.getResources().getColor(R.color.fun_conversation_item_divide_line_color));
+                    paint.setColor(parent.getResources().getColor(R.color.fun_conversation_item_divide_line_color));
                     canvas.drawRect(left, top, right, bottom, paint);
                 }
             }
