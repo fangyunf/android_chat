@@ -62,4 +62,11 @@
     <color name="lianxun_rp_sub">#F2FFFFFF</color>
     <color name="lianxun_rp_time">#CCFFFFFF</color>
 
+    <!-- 连讯聊天页输入栏层次 -->
+    <color name="lianxun_input_bg">#E9F5F7</color>
+    <color name="lianxun_input_border">#C5D5DC</color>
+    <color name="lianxun_input_hint">#6B7A8C</color>
+    <color name="lianxun_input_divider">#D8E8EC</color>
+    <color name="lianxun_page_bg">#E9F5F7</color>
+
 </resources>

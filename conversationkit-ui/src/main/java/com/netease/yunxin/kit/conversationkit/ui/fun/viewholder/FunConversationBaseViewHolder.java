@@ -56,7 +56,7 @@ public class FunConversationBaseViewHolder extends BaseViewHolder<ConversationBe
       }
     }
     viewBinding.messageTv.setText(
-        ConversationUtils.getConversationText(itemView.getContext(), data.infoData));
+        ConversationUtils.getConversationTextSpanned(itemView.getContext(), data.infoData));
     viewBinding.timeTv.setText(
         TimeFormatUtils.formatMillisecond(
             viewBinding.getRoot().getContext(), data.infoData.getTime()));

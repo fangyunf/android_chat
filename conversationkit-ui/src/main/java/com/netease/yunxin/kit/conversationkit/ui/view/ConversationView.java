@@ -73,6 +73,8 @@ public class ConversationView extends FrameLayout {
     adapter = new ConversationAdapter(layoutManager);
     recyclerView.setLayoutManager(layoutManager);
     recyclerView.setAdapter(adapter);
+    // 新消息刷新走 notifyItemChanged，默认 cross-fade 动画会让整行闪一下
+    recyclerView.setItemAnimator(null);
     recyclerView.addOnScrollListener(
         new RecyclerView.OnScrollListener() {
           @Override

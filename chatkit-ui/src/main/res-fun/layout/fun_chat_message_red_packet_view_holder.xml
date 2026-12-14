@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/fun_chat_message_red_packet_view_holder_rl"
-    android:layout_width="252dp"
+    android:layout_width="230dp"
     android:layout_height="88dp"
     android:layout_marginHorizontal="@dimen/dimen_5_dp">
 
@@ -45,11 +45,11 @@
                 android:src="@drawable/ic_lh_rp_badge" />
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_weight="1"
                 android:layout_marginStart="8dp"
                 android:gravity="center_vertical"
-
                 android:orientation="horizontal">
 
                 <TextView

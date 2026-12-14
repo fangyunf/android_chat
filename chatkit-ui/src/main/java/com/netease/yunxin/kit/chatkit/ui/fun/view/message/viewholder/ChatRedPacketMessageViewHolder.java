@@ -4,7 +4,6 @@
 
 package com.netease.yunxin.kit.chatkit.ui.fun.view.message.viewholder;
 
-import android.util.TypedValue;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -94,25 +93,35 @@ public class ChatRedPacketMessageViewHolder extends FunChatBaseMessageViewHolder
             return;
         }
         View rootView = viewBinding.getRoot();
-        int idealRedPacketWidth =
-                (int)
-                        TypedValue.applyDimension(
-                                TypedValue.COMPLEX_UNIT_DIP,
-                                252,
-                                parent.getContext().getResources().getDisplayMetrics());
-        int availableWidth = baseViewBinding.messageContainer.getWidth();
-        if (availableWidth <= 0) {
-            availableWidth = baseViewBinding.messageContainer.getMeasuredWidth();
+        float density = parent.getContext().getResources().getDisplayMetrics().density;
+        int idealRedPacketWidth = dp(230, density);
+
+        // 消息容器在 bindData 阶段尚未测量，getWidth/getMeasuredWidth 常为 0（或复用旧值），
+        // 不能作为可用宽度依据。改用屏幕宽度扣除头像与边距的固定开销，得到可靠的可用宽度，
+        // 避免窄屏上红包气泡超出右侧被裁剪。
+        int screenWidth = parent.getContext().getResources().getDisplayMetrics().widthPixels;
+        // 头像 32dp + 头像 margin 16dp + 对侧 goneMargin 60dp = 108dp
+        // 红包布局自身 layout_marginHorizontal 5dp*2 = 10dp
+        int availableWidth = screenWidth - dp(108, density) - dp(10, density);
+        int containerWidth = baseViewBinding.messageContainer.getWidth();
+        if (containerWidth <= 0) {
+            containerWidth = baseViewBinding.messageContainer.getMeasuredWidth();
         }
-        int targetWidth = idealRedPacketWidth;
-        if (availableWidth > 0) {
-            targetWidth = Math.min(availableWidth, idealRedPacketWidth);
+        if (containerWidth > 0) {
+            availableWidth = Math.min(availableWidth, containerWidth);
         }
+        // 留一个下限，避免极窄屏上被压得过扁
+        int targetWidth = Math.min(Math.max(availableWidth, dp(160, density)), idealRedPacketWidth);
+
         ViewGroup.LayoutParams redPacketLayoutParams = rootView.getLayoutParams();
         if (redPacketLayoutParams != null && redPacketLayoutParams.width != targetWidth) {
             redPacketLayoutParams.width = targetWidth;
             rootView.setLayoutParams(redPacketLayoutParams);
         }
+    }
+
+    private static int dp(float value, float density) {
+        return (int) (value * density + 0.5f);
     }
 
     @Override

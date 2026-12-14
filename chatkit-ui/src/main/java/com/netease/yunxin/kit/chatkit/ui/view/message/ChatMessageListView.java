@@ -12,6 +12,7 @@ import android.content.Context;
 import android.util.AttributeSet;
 import android.view.GestureDetector;
 import android.view.MotionEvent;
+import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -59,6 +60,13 @@ public class ChatMessageListView extends RecyclerView implements IMessageData {
 
   private boolean hasMoreNewerMessages;
 
+  // 「回到最新消息」按钮状态
+  private static final int SHOW_DISTANCE_DP = 120;
+  private static final int HIDE_DISTANCE_DP = 40;
+  private boolean backToLatestVisible = false;
+  private int unseenMessageCount = 0;
+  private boolean userDrivenScroll = false;
+
   public ChatMessageListView(@NonNull Context context) {
     super(context);
     initView(null);
@@ -98,6 +106,8 @@ public class ChatMessageListView extends RecyclerView implements IMessageData {
               @Override
               public boolean onScroll(
                   MotionEvent e1, MotionEvent e2, float distanceX, float distanceY) {
+                // 用户真实手势滑动：标记为用户驱动，确保 onScrolled 里更新按钮状态
+                userDrivenScroll = true;
                 if (!isScroll) {
                   if (onListViewEventListener != null) {
                     onListViewEventListener.onListViewStartScroll();
@@ -118,6 +128,119 @@ public class ChatMessageListView extends RecyclerView implements IMessageData {
     setItemAnimator(null);
     messageAdapter = new ChatMessageAdapter();
     setAdapter(messageAdapter);
+    addOnScrollListener(
+        new RecyclerView.OnScrollListener() {
+          @Override
+          public void onScrollStateChanged(@NonNull RecyclerView rv, int newState) {
+            if (newState == RecyclerView.SCROLL_STATE_DRAGGING) {
+              userDrivenScroll = true;
+            }
+            if (newState == RecyclerView.SCROLL_STATE_IDLE) {
+              userDrivenScroll = false;
+              // 用户手势停下来后，若已到底部则清掉未读并隐藏按钮
+              if (distanceFromBottom() <= dp(HIDE_DISTANCE_DP)) {
+                resetBackToLatest();
+              }
+            }
+          }
+
+          @Override
+          public void onScrolled(@NonNull RecyclerView rv, int dx, int dy) {
+            if (!userDrivenScroll) {
+              return;
+            }
+            int distance = distanceFromBottom();
+            if (!backToLatestVisible && distance > dp(SHOW_DISTANCE_DP)) {
+              setBackToLatestVisible(true);
+            } else if (backToLatestVisible && distance <= dp(HIDE_DISTANCE_DP)) {
+              resetBackToLatest();
+            }
+          }
+        });
+  }
+
+  /**
+   * 当前内容底部距视口底部的像素距离，0 表示贴底。
+   * 注意区分「尚未布局」和「最后一条已滚出屏幕被回收」：
+   * 后者说明用户已明显离开底部，必须返回大距离，按钮才会显示。
+   */
+  private int distanceFromBottom() {
+    LinearLayoutManager lm = (LinearLayoutManager) getLayoutManager();
+    if (lm == null || messageAdapter == null || messageAdapter.getItemCount() == 0) {
+      return 0;
+    }
+    int itemCount = messageAdapter.getItemCount();
+    int firstVisible = lm.findFirstVisibleItemPosition();
+    // 列表尚未布局：视为贴底，避免刚进聊天按钮闪现
+    if (firstVisible == RecyclerView.NO_POSITION) {
+      return 0;
+    }
+    int lastCompletelyVisible = lm.findLastCompletelyVisibleItemPosition();
+    // 最后一条完全可见 → 贴底
+    if (lastCompletelyVisible >= itemCount - 1) {
+      return 0;
+    }
+    View lastChild = lm.findViewByPosition(itemCount - 1);
+    if (lastChild != null) {
+      // 最后一条部分可见：视口底部到它底边的距离
+      return Math.max(0, getHeight() - getPaddingBottom() - lastChild.getBottom());
+    }
+    // 最后一条已滚出屏幕（被回收）→ 离底部很远
+    return Integer.MAX_VALUE;
+  }
+
+  private int dp(int value) {
+    return (int) (value * getResources().getDisplayMetrics().density + 0.5f);
+  }
+
+  private void setBackToLatestVisible(boolean visible) {
+    if (backToLatestVisible == visible) {
+      return;
+    }
+    backToLatestVisible = visible;
+    if (onListViewEventListener != null) {
+      onListViewEventListener.onBackToLatestVisibilityChanged(visible);
+    }
+  }
+
+  private void resetBackToLatest() {
+    unseenMessageCount = 0;
+    if (onListViewEventListener != null) {
+      onListViewEventListener.onUnreadCountChanged(0);
+    }
+    setBackToLatestVisible(false);
+  }
+
+  /** 记录消息新到达：贴底则保持隐藏，否则显示按钮并累加未读。 */
+  private void onNewMessageArrived(int count) {
+    if (count <= 0) {
+      return;
+    }
+    if (distanceFromBottom() <= dp(HIDE_DISTANCE_DP)) {
+      // 用户还在最新消息处：保持贴底，不闪按钮（随后由 scrollToEnd 完成贴底）
+      return;
+    }
+    unseenMessageCount += count;
+    if (onListViewEventListener != null) {
+      onListViewEventListener.onUnreadCountChanged(unseenMessageCount);
+    }
+    setBackToLatestVisible(true);
+  }
+
+  /** 强制滚动到最新消息（忽略 isStartScroll），供按钮点击和贴底收消息使用。 */
+  private void scrollToEndForce() {
+    if (messageAdapter != null) {
+      int itemCount = messageAdapter.getItemCount();
+      if (itemCount > 0) {
+        scrollToPosition(itemCount - 1);
+      }
+    }
+  }
+
+  /** 点击「回到最新消息」按钮。 */
+  public void scrollToLatest() {
+    scrollToEndForce();
+    resetBackToLatest();
   }
 
   //设置列表RecyclerView的数据加载停靠位置
@@ -202,6 +325,9 @@ public class ChatMessageListView extends RecyclerView implements IMessageData {
   @Override
   public void appendMessageList(List<ChatMessageBean> messageList, boolean needToScrollEnd) {
     if (messageAdapter != null) {
+      if (needToScrollEnd) {
+        onNewMessageArrived(messageList == null ? 0 : messageList.size());
+      }
       messageAdapter.appendMessages(messageList);
       if (needToScrollEnd) {
         scrollToEnd();
@@ -212,6 +338,7 @@ public class ChatMessageListView extends RecyclerView implements IMessageData {
   @Override
   public void appendMessage(ChatMessageBean message) {
     if (messageAdapter != null) {
+      onNewMessageArrived(1);
       messageAdapter.appendMessage(message);
       scrollToEnd();
     }
@@ -504,5 +631,9 @@ public class ChatMessageListView extends RecyclerView implements IMessageData {
     void onListViewStartScroll();
 
     void onListViewTouched();
+
+    default void onBackToLatestVisibilityChanged(boolean visible) {}
+
+    default void onUnreadCountChanged(int count) {}
   }
 }

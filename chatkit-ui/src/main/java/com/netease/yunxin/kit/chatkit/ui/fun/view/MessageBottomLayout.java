@@ -845,7 +845,7 @@ public class MessageBottomLayout extends FrameLayout
             mBinding.inputMuteTv.setVisibility(VISIBLE);
             mBinding.inputMuteTv.setGravity(android.view.Gravity.CENTER);
             updateMuteText();
-            mBinding.inputLayout.setBackgroundResource(R.color.color_e3e4e4);
+            mBinding.inputLayout.setBackgroundResource(R.drawable.bg_lianxun_input_mute);
             mBinding.inputBarLayout.setGravity(android.view.Gravity.CENTER);
         } else {
             mBinding.inputLeftLayout.setVisibility(VISIBLE);
@@ -853,7 +853,7 @@ public class MessageBottomLayout extends FrameLayout
             mBinding.inputEt.setVisibility(VISIBLE);
             mBinding.inputEt.setEnabled(true);
             mBinding.inputMuteTv.setVisibility(GONE);
-            mBinding.inputLayout.setBackgroundResource(R.color.color_white);
+            mBinding.inputLayout.setBackgroundResource(R.drawable.bg_lianxun_input);
             mBinding.inputBarLayout.setGravity(android.view.Gravity.CENTER_VERTICAL);
             mBinding.inputAudioRb.setEnabled(true);
             mBinding.inputAudioRb.setAlpha(1f);

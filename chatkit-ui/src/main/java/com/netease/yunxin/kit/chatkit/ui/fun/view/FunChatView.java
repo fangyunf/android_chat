@@ -100,6 +100,27 @@ public class FunChatView extends LinearLayout implements IChatView, AitTextChang
                     public void onListViewTouched() {
                         binding.chatBottomInputLayout.collapse(true);
                     }
+
+                    @Override
+                    public void onBackToLatestVisibilityChanged(boolean visible) {
+                        binding.backToLatestBtn.setVisibility(visible ? VISIBLE : GONE);
+                    }
+
+                    @Override
+                    public void onUnreadCountChanged(int count) {
+                        if (count > 0) {
+                            binding.backToLatestBadge.setText(
+                                    count > 99 ? "99+" : String.valueOf(count));
+                            binding.backToLatestBadge.setVisibility(VISIBLE);
+                        } else {
+                            binding.backToLatestBadge.setVisibility(GONE);
+                        }
+                    }
+                });
+        binding.backToLatestBtn.setOnClickListener(
+                v -> {
+                    binding.messageView.scrollToLatest();
+                    binding.backToLatestBadge.setVisibility(GONE);
                 });
         binding.getRoot().setOnClickListener(v -> binding.chatBottomInputLayout.collapse(true));
         binding.chatMsgMultiDeleteLayout.setOnClickListener(
