@@ -54,6 +54,9 @@ import retrofit2.Response;
 
 public class FunSendRedPacketActivity extends BaseActivity implements View.OnClickListener {
     private static final String[] KEY = new String[]{"1", "2", "3", "4", "5", "6", "7", "8", "9", "<<", "0", "完成"};
+    private static final double NETWORK_FEE_THRESHOLD = 20.0;
+    private static final String NETWORK_FEE_TEXT = "收发送方0.03元";
+    private static final String NETWORK_FEE_DEFAULT_TEXT = "收发送方0.00元";
     protected ActivityResultLauncher<Intent> forwardTeamLauncher;
     ActivityFunSendRedPacketBinding binding;
     ArrayList<GroupInfoBean> userList = new ArrayList<>();
@@ -231,7 +234,6 @@ public class FunSendRedPacketActivity extends BaseActivity implements View.OnCli
 
     @Override
     protected void _initView() {
-        binding.activityFunSendRedPacketNetworkFeeLl.setVisibility(View.GONE);
         binding.activityFunSendRedPacketNav.addCloseImageButton().setOnClickListener(this);
 //        binding.activityFunSendRedPacketPinChangeTypeLl.setOnClickListener(this);
         binding.activityFunSendRedPacketSendTv.setOnClickListener(this);
@@ -255,7 +257,6 @@ public class FunSendRedPacketActivity extends BaseActivity implements View.OnCli
             public void afterTextChanged(Editable s) {
 
                 String input = s.toString();
-                String formattedValue;
                 int dotCount = input.length() - input.replace(".", "").length();
                 if (dotCount > 1) {
                     // 找到第一个小数点的位置
@@ -270,23 +271,18 @@ public class FunSendRedPacketActivity extends BaseActivity implements View.OnCli
                     // 设置过滤后的文本
                     binding.activityFunSendRedPacketMoneyEt.setText(cleanedInput.toString());
                     binding.activityFunSendRedPacketMoneyEt.setSelection(cleanedInput.length());
-                    formattedValue = String.format("%.2f", Double.parseDouble(cleanedInput.toString()));
-                } else {
-                    if (!input.isEmpty()) {
-                        formattedValue = String.format("%.2f", Double.parseDouble(input));
-                    } else {
-                        formattedValue = "0.00";
-                    }
+                    input = cleanedInput.toString();
                 }
+                String formattedValue = formatAmount(input);
 
                 binding.activityFunSendRedPacketTotalTv.setText(formattedValue);
-                // 更新网络费显示
-                updateNetworkFee(formattedValue);
+                // 更新网络费显示（仅群拼手气）
+                updateNetworkFee(input);
             }
         });
 
-        // 初始化网络费显示（金额为0时，网络费为0）
-        updateNetworkFee("0.00");
+        // 初始化网络费显示
+        updateNetworkFee(getTextStr(binding.activityFunSendRedPacketMoneyEt));
 
         keyboard.setKeyboardKeys(KEY);
         keyboard.setOnClickKeyboardListener(new Keyboard.OnClickKeyboardListener() {
@@ -321,11 +317,35 @@ public class FunSendRedPacketActivity extends BaseActivity implements View.OnCli
     }
 
     /**
-     * 已取消发红包网络费/手续费，固定展示 0 且入口隐藏。
+     * 群拼手气红包展示网络费行，右侧文案默认"收发送方0.00元"，金额 ≥20 时变为"收发送方0.03元"；
+     * 专属红包、个人红包、转账不展示该行。纯本地 UI 展示，不参与支付金额与请求参数。
      */
-    private void updateNetworkFee(String amountStr) {
-        binding.activityFunSendRedPacketNetworkFeeLl.setVisibility(View.GONE);
-        binding.activityFunSendRedPacketNetworkFeeTv.setText("收发送方0.00");
+    private void updateNetworkFee(String amountText) {
+        if (type != 1) {
+            binding.activityFunSendRedPacketNetworkFeeLl.setVisibility(View.GONE);
+            return;
+        }
+        double value = parseAmount(amountText);
+        binding.activityFunSendRedPacketNetworkFeeTv.setText(
+                value >= NETWORK_FEE_THRESHOLD ? NETWORK_FEE_TEXT : NETWORK_FEE_DEFAULT_TEXT);
+        binding.activityFunSendRedPacketNetworkFeeLl.setVisibility(View.VISIBLE);
+    }
+
+    /** 金额文本解析；空或非法返回 NaN，与任何阈值比较均为 false。 */
+    private static double parseAmount(String text) {
+        if (text == null || text.trim().isEmpty()) {
+            return Double.NaN;
+        }
+        try {
+            return Double.parseDouble(text.trim());
+        } catch (NumberFormatException e) {
+            return Double.NaN;
+        }
+    }
+
+    private static String formatAmount(String text) {
+        double value = parseAmount(text);
+        return Double.isNaN(value) ? "0.00" : String.format("%.2f", value);
     }
 
     private void _updateUI() {
@@ -339,7 +359,6 @@ public class FunSendRedPacketActivity extends BaseActivity implements View.OnCli
             binding.activityFunSendRedPacketToPeopleLl.setVisibility(View.GONE);
             binding.activityFunSendRedPacketGreetingLl.setVisibility(View.VISIBLE);
             binding.activityFunSendRedPacketCountLl.setVisibility(View.VISIBLE);
-            binding.activityFunSendRedPacketNetworkFeeLl.setVisibility(View.GONE);
 //            binding.activityFunSendRedPacketPinChangeTypeTv.setText("拼手气红包");
         } else if (type == 2) {
             if (targetUserInfo != null) {
@@ -347,12 +366,12 @@ public class FunSendRedPacketActivity extends BaseActivity implements View.OnCli
                 GlideUtil.yh_loadImageRoundedCorner(this, binding.activityFunSendRedPacketToPeopleHeadIv, targetUserInfo.getAvatar(), 15);
                 selectToUserId = targetUserInfo.getAccount();
             }
-            binding.activityFunSendRedPacketNetworkFeeLl.setVisibility(View.GONE);
             binding.activityFunSendRedPacketToPeopleLl.setVisibility(View.VISIBLE);
             binding.activityFunSendRedPacketCountLl.setVisibility(View.GONE);
             binding.activityFunSendRedPacketGreetingLl.setVisibility(View.VISIBLE);
 //            binding.activityFunSendRedPacketPinChangeTypeTv.setText("专属红包");
         }
+        updateNetworkFee(getTextStr(binding.activityFunSendRedPacketMoneyEt));
     }
 
     @Override
