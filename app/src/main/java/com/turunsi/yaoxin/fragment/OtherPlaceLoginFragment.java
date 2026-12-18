@@ -46,7 +46,13 @@ public class OtherPlaceLoginFragment extends BaseDialogFragment implements View.
             @Override
             public void onPre() {
                 String phone = getTextStr(binding.fragmentOtherPlaceLoginPhoneEt);
-                CommonNetUtil.getPhoneCode(phone);
+                android.app.Activity host = getActivity();
+                if (host instanceof androidx.fragment.app.FragmentActivity) {
+                    CommonNetUtil.getPhoneCode(
+                            (androidx.fragment.app.FragmentActivity) host, phone, mCountDownView);
+                } else {
+                    CommonNetUtil.getPhoneCode(phone);
+                }
             }
 
             @Override
