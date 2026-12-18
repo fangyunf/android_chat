@@ -11,9 +11,9 @@
       "type": "SINGLE",
       "filters": [],
       "attributes": [],
-      "versionCode": 22,
-      "versionName": "1.2.1",
-      "outputFile": "wanxunda_release_v1.2.1.apk"
+      "versionCode": 23,
+      "versionName": "1.2.2",
+      "outputFile": "wanxunda_release_v1.2.2.apk"
     }
   ],
   "elementType": "File"
