@@ -18,6 +18,7 @@ public class CountDownView extends androidx.appcompat.widget.AppCompatButton imp
     private MyCountTimer mMyCountTimer;
     private static int DEFAULT_COUNT_DOWN_TIME = 60;
     public boolean needVerify = true;
+    private String defaultButtonLabel;
 
     public CountDownView(Context context) {
         this(context, null);
@@ -60,9 +61,15 @@ public class CountDownView extends androidx.appcompat.widget.AppCompatButton imp
     @Override
     protected void onAttachedToWindow() {
         super.onAttachedToWindow();
+        if (defaultButtonLabel == null) {
+            CharSequence t = getText();
+            defaultButtonLabel = t != null && t.length() > 0 ? t.toString() : "获取验证码";
+        }
     }
 
     boolean flag = true;
+    /** 正在请求/弹出验证，避免重复点击；失败或取消时必须清掉 */
+    private boolean requesting = false;
 
     @Override
     protected void onDetachedFromWindow() {
@@ -77,9 +84,44 @@ public class CountDownView extends androidx.appcompat.widget.AppCompatButton imp
         if (needVerify) {
             if (!checkUser()) return;
         }
-        if (flag) {
-            onPre();
+        if (requesting) {
+            return;
         }
+        if (mMyCountTimer == null) {
+            mMyCountTimer = new MyCountTimer(DEFAULT_COUNT_DOWN_TIME * 1000, 1000);
+        }
+
+        if (flag) {
+            if (mCaptchaListener != null) {
+                onPre();
+            } else {
+                mMyCountTimer.start();
+                onPre();
+            }
+        }
+    }
+
+    /** 服务端确认已发短信后启动倒计时（与图形验证流程配合，避免未发短信就进入倒计时） */
+    public void notifySmsSentSuccess() {
+        requesting = false;
+        if (mMyCountTimer != null) {
+            mMyCountTimer.cancel();
+        }
+        mMyCountTimer = new MyCountTimer(DEFAULT_COUNT_DOWN_TIME * 1000, 1000);
+        mMyCountTimer.start();
+        flag = false;
+        setEnabled(false);
+    }
+
+    /** 请求失败或用户取消图形验证时恢复按钮，可再次点击获取 */
+    public void notifySmsRequestFailed() {
+        requesting = false;
+        if (mMyCountTimer != null) {
+            mMyCountTimer.cancel();
+        }
+        flag = true;
+        setEnabled(true);
+        setText(defaultButtonLabel != null ? defaultButtonLabel : "获取验证码");
     }
 
     public boolean checkUser() {
@@ -126,13 +168,15 @@ public class CountDownView extends androidx.appcompat.widget.AppCompatButton imp
     }
 
     public void onPre() {
+        requesting = true;
+        setEnabled(false);
         if (mCaptchaListener != null) {
             mCaptchaListener.onPre();
-            setEnabled(false);
         }
     }
 
     public void onComplete(String user) {
+        requesting = false;
         if (mCaptchaListener != null) {
             mCaptchaListener.onComplete(user);
             setEnabled(true);
@@ -144,21 +188,10 @@ public class CountDownView extends androidx.appcompat.widget.AppCompatButton imp
     }
 
     public void startCountDown() {
-        if (mMyCountTimer == null) {
-            mMyCountTimer = new MyCountTimer(DEFAULT_COUNT_DOWN_TIME * 1000, 1000);
-        }
-        if (flag) {
-            setEnabled(false);
-            mMyCountTimer.start();
-        }
+        notifySmsSentSuccess();
     }
 
     public void resetCountDown() {
-        if (mMyCountTimer != null) {
-            mMyCountTimer.cancel();
-        }
-        flag = true;
-        setText("获取验证码");
-        setEnabled(true);
+        notifySmsRequestFailed();
     }
 }

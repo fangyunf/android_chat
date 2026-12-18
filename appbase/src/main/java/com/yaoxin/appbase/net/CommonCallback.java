@@ -93,6 +93,44 @@ public abstract class CommonCallback<T> implements Callback<T> {
                         DataUtil.putToken(null);
 //                        LoginActivity.cleanStart(App.getContext());
                         break;
+                    case 704:// 图形验证码错误，data 为新图片地址
+                        {
+                            String newCaptchaUrl = null;
+                            try {
+                                if (netData.data != null) {
+                                    newCaptchaUrl = AESUtil.aseDecrypt(netData.data.toString());
+                                }
+                            } catch (Exception e) {
+                                if (netData.data != null) {
+                                    newCaptchaUrl = netData.data.toString();
+                                }
+                            }
+                            onFailure(call, new NetServerException(
+                                    netData.msg != null ? netData.msg : "验证码错误",
+                                    704,
+                                    newCaptchaUrl
+                            ));
+                            return;
+                        }
+                    case 705:// 需要网易易盾行为验证
+                        {
+                            String payload = null;
+                            try {
+                                if (netData.data != null) {
+                                    payload = AESUtil.aseDecrypt(netData.data.toString());
+                                }
+                            } catch (Exception e) {
+                                if (netData.data != null) {
+                                    payload = netData.data.toString();
+                                }
+                            }
+                            onFailure(call, new NetServerException(
+                                    netData.msg != null ? netData.msg : "需要行为验证",
+                                    705,
+                                    payload
+                            ));
+                            return;
+                        }
                     default:
                         boolean isSkip = false;
                         try {
