@@ -21,8 +21,8 @@ android {
         applicationId = "com.turunsi.dadada"
         minSdk = 21
         targetSdk = 33
-        versionCode = 125
-        versionName = "1.2.5"
+        versionCode = 126
+        versionName = "1.2.6"
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
