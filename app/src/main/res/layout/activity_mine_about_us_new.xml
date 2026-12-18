@@ -40,6 +40,22 @@
 
         <include
             android:layout_marginTop="@dimen/dimen_1_dp"
+            android:id="@+id/activity_mine_about_us_new_ios_download"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            layout="@layout/view_title_arrow"
+            />
+
+        <include
+            android:layout_marginTop="@dimen/dimen_1_dp"
+            android:id="@+id/activity_mine_about_us_new_android_download"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            layout="@layout/view_title_arrow"
+            />
+
+        <include
+            android:layout_marginTop="@dimen/dimen_1_dp"
             android:id="@+id/activity_mine_about_us_new_app_number"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

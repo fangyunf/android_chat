@@ -154,8 +154,9 @@ public class FunRedPacketResultActivity extends BaseActivity implements View.OnC
     protected void _initView() {
 
         binding.activityFunRedPacketResultDetailNav.addCloseImageButton().setOnClickListener(this);
-        binding.activityFunRedPacketResultDetailRedPacketRecordTv.setOnClickListener(this);
-//        binding.activityFunRedPacketResultDetailNav.setActionText("红包记录");
+        // 橙信：红包详情不再展示「红包记录/查看记录」入口，也不绑定跳转
+        binding.activityFunRedPacketResultDetailRedPacketRecordTv.setVisibility(View.GONE);
+        binding.activityFunRedPacketResultDetailRedPacketRecordTv.setOnClickListener(null);
         binding.activityFunRedPacketResultDetailRv.setLayoutManager(new LinearLayoutManager(this));
         binding.activityFunRedPacketResultDetailRv.setAdapter(adapter);
 
@@ -166,8 +167,6 @@ public class FunRedPacketResultActivity extends BaseActivity implements View.OnC
     public void onClick(View v) {
         if (v == binding.activityFunRedPacketResultDetailNav.addCloseImageButton()) {
             finish();
-        } else if (v == binding.activityFunRedPacketResultDetailRedPacketRecordTv) {
-            FunRedPacketRecordListActivity.start(FunRedPacketRecordListActivity.class, this, null);
         }
 //        else if (v == binding.activityFunSendRedPacketPinChangeTypeLl) {
 //        }

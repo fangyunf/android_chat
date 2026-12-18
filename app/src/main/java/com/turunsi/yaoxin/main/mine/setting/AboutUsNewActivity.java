@@ -4,6 +4,9 @@
 
 package com.turunsi.yaoxin.main.mine.setting;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -14,6 +17,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
+import com.google.gson.Gson;
 import com.netease.yunxin.kit.common.ui.dialog.ChoiceListener;
 import com.netease.yunxin.kit.common.ui.dialog.CommonChoiceDialog;
 import com.netease.yunxin.kit.corekit.im.IMKitClient;
@@ -22,9 +26,11 @@ import com.turunsi.yaoxin.IMApplication;
 import com.turunsi.yaoxin.databinding.ActivityMineAboutUsNewBinding;
 import com.turunsi.yaoxin.databinding.ActivityMineSetNewBinding;
 import com.turunsi.yaoxin.login.LoginActivity;
+import com.turunsi.yaoxin.main.mine.DownLoadBean;
 import com.turunsi.yaoxin.register.ForgetPwdActivity;
 import com.yaoxin.appbase.activity.BaseActivity;
 import com.yaoxin.appbase.model.NetData;
+import com.yaoxin.appbase.model.RegisterBean;
 import com.yaoxin.appbase.net.CommonCallback;
 import com.yaoxin.appbase.net.Constant;
 import com.yaoxin.appbase.net.HttpUtil;
@@ -37,6 +43,8 @@ import retrofit2.Response;
 public class AboutUsNewActivity extends BaseActivity implements View.OnClickListener {
 
   private ActivityMineAboutUsNewBinding viewBinding;
+  private String iosDownloadUrl = "";
+  private String androidDownloadUrl = "";
 
   @Override
   protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -61,6 +69,68 @@ public class AboutUsNewActivity extends BaseActivity implements View.OnClickList
     viewBinding.activityMineAboutUsNewAppNumber.viewTitleArrowRightTv.setText(getAppVersionName());
 
     viewBinding.activityMineAboutUsNewAppNumber.viewTitleArrowArrowIv.setVisibility(View.GONE);
+
+    // 橙信：iOS / 安卓下载地址，从 /customer/about 加载，点击行复制
+    viewBinding.activityMineAboutUsNewIosDownload.viewTitleArrowTv.setText("iOS下载地址");
+    viewBinding.activityMineAboutUsNewAndroidDownload.viewTitleArrowTv.setText("安卓下载地址");
+    viewBinding.activityMineAboutUsNewIosDownload.viewTitleArrowRightTv.setVisibility(View.VISIBLE);
+    viewBinding.activityMineAboutUsNewAndroidDownload.viewTitleArrowRightTv.setVisibility(View.VISIBLE);
+    viewBinding.activityMineAboutUsNewIosDownload.viewTitleArrowArrowIv.setVisibility(View.GONE);
+    viewBinding.activityMineAboutUsNewAndroidDownload.viewTitleArrowArrowIv.setVisibility(View.GONE);
+    viewBinding.activityMineAboutUsNewIosDownload.viewTitleArrowRightTv.setText("暂未配置");
+    viewBinding.activityMineAboutUsNewAndroidDownload.viewTitleArrowRightTv.setText("暂未配置");
+    viewBinding.activityMineAboutUsNewIosDownload.viewTitleArrowLl.setOnClickListener(this);
+    viewBinding.activityMineAboutUsNewAndroidDownload.viewTitleArrowLl.setOnClickListener(this);
+
+    requestAbout();
+  }
+
+  private void requestAbout() {
+    HttpUtil.apiW().customer_about(new RegisterBean())
+            .enqueue(new CommonCallback<NetData>() {
+              @Override
+              public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
+                if (body == null || body.data == null) {
+                  return;
+                }
+                DownLoadBean downLoadBean =
+                        new Gson().fromJson(body.data.toString(), DownLoadBean.class);
+                if (downLoadBean == null || downLoadBean.linkUrl == null) {
+                  return;
+                }
+                for (DownLoadBean tempBean : downLoadBean.linkUrl) {
+                  if (tempBean.appType == null) {
+                    continue;
+                  }
+                  String url = tempBean.downloadUrl;
+                  if (tempBean.appType.equals("IOS")) {
+                    iosDownloadUrl = url == null ? "" : url;
+                    viewBinding.activityMineAboutUsNewIosDownload.viewTitleArrowRightTv.setText(
+                            iosDownloadUrl.isEmpty() ? "暂未配置" : iosDownloadUrl);
+                  } else if (tempBean.appType.equals("ANDROID")) {
+                    androidDownloadUrl = url == null ? "" : url;
+                    viewBinding.activityMineAboutUsNewAndroidDownload.viewTitleArrowRightTv.setText(
+                            androidDownloadUrl.isEmpty() ? "暂未配置" : androidDownloadUrl);
+                  }
+                }
+              }
+
+              @Override
+              public void Failure(Call<NetData> call, Throwable t) {
+              }
+            });
+  }
+
+  private void copyUrl(String url, String emptyTip) {
+    if (url == null || url.isEmpty()) {
+      ToastUtils.toastMsg(emptyTip);
+      return;
+    }
+    ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+    if (clipboard != null) {
+      clipboard.setPrimaryClip(ClipData.newPlainText("download_url", url));
+    }
+    ToastUtils.toastMsg("复制成功");
   }
   private String getAppVersionName() {
     String versionName = "";
@@ -87,6 +157,10 @@ public class AboutUsNewActivity extends BaseActivity implements View.OnClickList
               .withParam("title","隐私政策")
               .withContext(this)
               .navigate();
+    } else if (v == viewBinding.activityMineAboutUsNewIosDownload.viewTitleArrowLl) {
+      copyUrl(iosDownloadUrl, "iOS下载地址未配置");
+    } else if (v == viewBinding.activityMineAboutUsNewAndroidDownload.viewTitleArrowLl) {
+      copyUrl(androidDownloadUrl, "安卓下载地址未配置");
     } else if (v == viewBinding.activityMineAboutUsNewNav.addCloseImageButton()) {
       finish();
 

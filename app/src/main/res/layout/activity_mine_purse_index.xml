@@ -129,30 +129,6 @@
                     </RelativeLayout>
 
                     <RelativeLayout
-                        android:id="@+id/activity_mine_purse_index_hbjl"
-                        android:layout_width="match_parent"
-                        android:layout_height="64dp"
-                        android:paddingHorizontal="16dp">
-
-                        <ImageView
-                            android:layout_width="44dp"
-                            android:layout_height="44dp"
-                            android:layout_alignParentStart="true"
-                            android:layout_centerVertical="true"
-                            android:src="@mipmap/icn_wallet_grid_redpacket" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_centerVertical="true"
-                            android:layout_marginStart="60dp"
-                            android:text="红包记录"
-                            android:textColor="@color/changsheng_text_main"
-                            android:textSize="16sp"
-                            android:textStyle="bold" />
-                    </RelativeLayout>
-
-                    <RelativeLayout
                         android:id="@+id/activity_mine_purse_index_lqmx"
                         android:layout_width="match_parent"
                         android:layout_height="64dp"

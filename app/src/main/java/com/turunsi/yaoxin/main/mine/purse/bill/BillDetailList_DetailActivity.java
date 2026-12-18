@@ -81,7 +81,7 @@ public class BillDetailList_DetailActivity extends BaseActivity implements View.
                 break;
             case 26:
                 binding.activityMineBankBillDetailListDetailIconIv.setImageResource(R.mipmap.mine_purse_bill_detail_list_lingqu_coupon);
-                binding.activityMineBankBillDetailListDetailCell1Detail.setText("已存入钱包");
+                binding.activityMineBankBillDetailListDetailCell1Detail.setText("已存入我的钱包");
                 break;
             case 21:
                 binding.activityMineBankBillDetailListDetailIconIv.setImageResource(R.mipmap.mine_purse_bill_detail_list_send_zhuanshu);
@@ -89,7 +89,7 @@ public class BillDetailList_DetailActivity extends BaseActivity implements View.
                 break;
                 case 24:
                 binding.activityMineBankBillDetailListDetailIconIv.setImageResource(R.mipmap.mine_purse_bill_detail_list_send_zhuanshu);
-                    binding.activityMineBankBillDetailListDetailCell1Detail.setText("已存入钱包");
+                    binding.activityMineBankBillDetailListDetailCell1Detail.setText("已存入我的钱包");
                 break;
             case 22:
                 binding.activityMineBankBillDetailListDetailIconIv.setImageResource(R.mipmap.mine_purse_bill_detail_list_geren_coupon);
@@ -97,7 +97,7 @@ public class BillDetailList_DetailActivity extends BaseActivity implements View.
                 break;
                 case 25:
                 binding.activityMineBankBillDetailListDetailIconIv.setImageResource(R.mipmap.mine_purse_bill_detail_list_geren_coupon);
-                binding.activityMineBankBillDetailListDetailCell1Detail.setText("已存入钱包");
+                binding.activityMineBankBillDetailListDetailCell1Detail.setText("已存入我的钱包");
                 break;
             case 0:
                 binding.activityMineBankBillDetailListDetailIconIv.setImageResource(R.mipmap.mine_purse_bill_detail_list_chongzhi);
