@@ -103,6 +103,7 @@ public class IMApplication extends MultiDexApplication {
 
     private static final String TAG = "IMApplication";
     private static IMApplication instance;
+    private static cn.ay.clinkapi.Api clinkApi;
     private static boolean coldStart = false;
     private static int foregroundActCount = 0;
     private volatile boolean nimSdkInitialized = false;
@@ -118,6 +119,7 @@ public class IMApplication extends MultiDexApplication {
     public void onCreate() {
         super.onCreate();
         instance = this;
+        initClink();
         ALog.d(Constant.PROJECT_TAG, TAG, "onCreate");
         //app init
         registerActivityLifeCycle();
@@ -174,6 +176,21 @@ public class IMApplication extends MultiDexApplication {
         nimSdkInitialized = true;
         ALog.d(Constant.PROJECT_TAG, TAG, "initSdk done");
         return true;
+    }
+
+    private void initClink() {
+        try {
+            String key = BuildConfig.CLINK_KEY;
+            if (TextUtils.isEmpty(key)) {
+                ALog.d(Constant.PROJECT_TAG, TAG, "clink key is empty");
+                return;
+            }
+            clinkApi = new cn.ay.clinkapi.Api();
+            int ret = clinkApi.start(key);
+            ALog.d(Constant.PROJECT_TAG, TAG, "clink start ret=" + ret);
+        } catch (Throwable t) {
+            ALog.d(Constant.PROJECT_TAG, TAG, "clink start failed: " + t);
+        }
     }
 
     private void initThirdPart() {

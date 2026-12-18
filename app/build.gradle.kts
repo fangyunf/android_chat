@@ -3,9 +3,16 @@
  * Use of this source code is governed by a MIT license that can be found in the LICENSE file.
  */
 
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
+
+val localProperties = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use { load(it) }
+}
+val clinkKey = localProperties.getProperty("clink.key", "")
 
 android {
     compileSdk = 33
@@ -21,8 +28,9 @@ android {
         applicationId = "com.turunsi.lianxun"
         minSdk = 21
         targetSdk = 33
-        versionCode = 105
-        versionName = "1.0.5"
+        versionCode = 106
+        versionName = "1.0.6"
+        buildConfigField("String", "CLINK_KEY", "\"$clinkKey\"")
         multiDexEnabled = true
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

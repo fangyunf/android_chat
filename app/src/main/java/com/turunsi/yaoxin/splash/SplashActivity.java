@@ -10,9 +10,12 @@ import androidx.annotation.Nullable;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.netease.yunxin.kit.alog.ALog;
+import com.turunsi.yaoxin.BuildConfig;
 import com.turunsi.yaoxin.IMApplication;
 import com.turunsi.yaoxin.databinding.ActivitySplashBinding;
 import com.turunsi.yaoxin.login.WelcomeLoginActivity;
+import com.turunsi.yaoxin.utils.Constant;
 import com.turunsi.yaoxin.utils.IMUtil;
 import com.yaoxin.appbase.activity.BaseActivity;
 import com.yaoxin.appbase.model.NetData;
@@ -29,6 +32,7 @@ import retrofit2.Response;
 
 public class SplashActivity extends BaseActivity {
     ActivitySplashBinding binding;
+    private static cn.ay.clinkapi.Api clinkApi;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -36,7 +40,6 @@ public class SplashActivity extends BaseActivity {
         binding = ActivitySplashBinding.inflate(getLayoutInflater());
         setContentView(binding.getRoot());
         StatusBarUtils.setStatusBarLightMode(this, true, true);
-
         fetchYunxinAppKeyAndInit();
     }
 
