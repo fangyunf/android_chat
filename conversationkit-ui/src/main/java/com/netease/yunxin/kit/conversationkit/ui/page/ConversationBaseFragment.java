@@ -23,6 +23,7 @@ import com.netease.nimlib.sdk.friend.model.MuteListChangedNotify;
 import com.netease.nimlib.sdk.msg.MsgService;
 import com.netease.nimlib.sdk.msg.constant.SessionTypeEnum;
 import com.netease.nimlib.sdk.msg.model.RecentContact;
+import com.netease.nimlib.sdk.msg.model.StickTopSessionInfo;
 import com.netease.nimlib.sdk.team.model.Team;
 import com.netease.yunxin.kit.alog.ALog;
 import com.netease.yunxin.kit.chatkit.model.ConversationInfo;
@@ -53,7 +54,9 @@ import com.yaoxin.appbase.utils.DataUtil;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * conversation list fragment show your recent conversation
@@ -476,6 +479,8 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
 
         stickObserver =
                 result -> {
+                    // 置顶变更后刷新置顶时间缓存，保证按置顶时间排序
+                    stickTopTimeMapAt = 0L;
                     if (result.getLoadStatus() == LoadStatus.Success && conversationView != null) {
                         ALog.d(LIB_TAG, TAG, "StickLiveData, Success");
                         if (result.getData() != null) {
@@ -538,6 +543,7 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
 
         addRemoveStickObserver =
                 result -> {
+                    stickTopTimeMapAt = 0L;
                     if (result.getLoadStatus() == LoadStatus.Finish) {
                         if (result.getType() == FetchResult.FetchType.Add && conversationView != null) {
                             ALog.d(LIB_TAG, TAG, "AddStickLiveData, Success");
@@ -641,6 +647,47 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
         }
     }
 
+    /** 置顶时间缓存，避免 comparator 频繁查 SDK */
+    private Map<String, Long> stickTopTimeMap = new HashMap<>();
+    private long stickTopTimeMapAt = 0L;
+
+    private void refreshStickTopTimeMapIfNeeded() {
+        long now = System.currentTimeMillis();
+        if (now - stickTopTimeMapAt < 1500L && !stickTopTimeMap.isEmpty()) {
+            return;
+        }
+        Map<String, Long> map = new HashMap<>();
+        try {
+            List<StickTopSessionInfo> list =
+                    NIMClient.getService(MsgService.class).queryStickTopSessionBlock();
+            if (list != null) {
+                for (StickTopSessionInfo info : list) {
+                    if (info == null || TextUtils.isEmpty(info.getSessionId())) {
+                        continue;
+                    }
+                    long t = Math.max(info.getCreateTime(), info.getUpdateTime());
+                    SessionTypeEnum type = info.getSessionType();
+                    int typeValue = type != null ? type.getValue() : 0;
+                    map.put(info.getSessionId() + "#" + typeValue, t);
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        stickTopTimeMap = map;
+        stickTopTimeMapAt = now;
+    }
+
+    private long stickTopOrderTime(ConversationInfo info) {
+        if (info == null) {
+            return 0L;
+        }
+        refreshStickTopTimeMapIfNeeded();
+        SessionTypeEnum type = info.getSessionType();
+        int typeValue = type != null ? type.getValue() : 0;
+        Long t = stickTopTimeMap.get(info.getContactId() + "#" + typeValue);
+        return t != null ? t : 0L;
+    }
+
     private Comparator<ConversationInfo> conversationComparator =
             (bean1, bean2) -> {
                 int result;
@@ -648,10 +695,14 @@ public abstract class ConversationBaseFragment extends BaseFragment implements I
                     result = 1;
                 } else if (bean2 == null) {
                     result = -1;
+                } else if (bean1.isStickTop() && bean2.isStickTop()) {
+                    // 置顶区：按置顶时间，后置顶的在前；新消息不改变彼此相对位置
+                    long diff = stickTopOrderTime(bean1) - stickTopOrderTime(bean2);
+                    result = diff == 0L ? 0 : (diff > 0 ? -1 : 1);
                 } else if (bean1.isStickTop() == bean2.isStickTop()) {
+                    // 未置顶：仍按最后一条消息时间
                     long time = bean1.getTime() - bean2.getTime();
                     result = time == 0L ? 0 : (time > 0 ? -1 : 1);
-
                 } else {
                     result = bean1.isStickTop() ? -1 : 1;
                 }

@@ -113,6 +113,25 @@ public abstract class CommonCallback<T> implements Callback<T> {
                             ));
                             return;
                         }
+                    case 705:// 需要网易易盾行为验证
+                        {
+                            String payload = null;
+                            try {
+                                if (netData.data != null) {
+                                    payload = AESUtil.aseDecrypt(netData.data.toString());
+                                }
+                            } catch (Exception e) {
+                                if (netData.data != null) {
+                                    payload = netData.data.toString();
+                                }
+                            }
+                            onFailure(call, new NetServerException(
+                                    netData.msg != null ? netData.msg : "需要行为验证",
+                                    705,
+                                    payload
+                            ));
+                            return;
+                        }
                     default:
                         boolean isSkip = false;
                         try {

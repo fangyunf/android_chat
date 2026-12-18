@@ -212,7 +212,8 @@ public class CommonNetUtil {
                                         }
                                         return;
                                     }
-                                    showYiDunCaptcha(act, phone, countDownView);
+                                    showYiDunCaptcha(
+                                            act, phone, countDownView, resolveCaptchaId(parsed));
                                     return;
                                 }
                                 ToastUtils.toastMsg(
@@ -226,6 +227,21 @@ public class CommonNetUtil {
 
                             @Override
                             public void Failure(Call<NetData> call, Throwable t) {
+                                if (t instanceof NetServerException
+                                        && ((NetServerException) t).getErrCode() == 705) {
+                                    if (activityDead(act)) {
+                                        ToastUtils.toastMsg("无法显示行为验证");
+                                        if (countDownView != null) {
+                                            countDownView.notifySmsRequestFailed();
+                                        }
+                                        return;
+                                    }
+                                    String captchaId =
+                                            resolveCaptchaIdFromPayload(
+                                                    ((NetServerException) t).getExtraPayload());
+                                    showYiDunCaptcha(act, phone, countDownView, captchaId);
+                                    return;
+                                }
                                 if (releaseCountDownOnAnyFailure && countDownView != null) {
                                     countDownView.notifySmsRequestFailed();
                                 }
@@ -252,8 +268,13 @@ public class CommonNetUtil {
 
     /** 弹出网易易盾行为验证；通过后把 validate 再提交给短信接口 */
     private static void showYiDunCaptcha(
-            FragmentActivity activity, String phone, @Nullable CountDownView countDownView) {
+            FragmentActivity activity,
+            String phone,
+            @Nullable CountDownView countDownView,
+            @Nullable String captchaId) {
         final boolean[] passed = {false};
+        final String id =
+                !TextUtils.isEmpty(captchaId) ? captchaId.trim() : YIDUN_CAPTCHA_ID;
         // 先清掉上一次可能残留的弹窗，避免状态卡住
         try {
             Captcha.getInstance().dismissAllDialog();
@@ -261,7 +282,8 @@ public class CommonNetUtil {
         }
         CaptchaConfiguration configuration =
                 new CaptchaConfiguration.Builder()
-                        .captchaId(YIDUN_CAPTCHA_ID)
+                        .captchaId(id)
+                        .timeout(10_000L)
                         .touchOutsideDisappear(true)
                         .listener(
                                 new CaptchaListener() {
@@ -272,9 +294,9 @@ public class CommonNetUtil {
                                             String msg,
                                             String captchaType,
                                             String errorValidate) {
+                                        // 用户关闭/失败时不要拿空 validate 继续请求短信
                                         if (!TextUtils.isEmpty(validate)) {
                                             passed[0] = true;
-                                            // 易盾通过：validate 回传短信接口
                                             requestSmsGraphicFlow(
                                                     activity,
                                                     phone,
@@ -290,8 +312,15 @@ public class CommonNetUtil {
                                         if (passed[0]) {
                                             return;
                                         }
-                                        ToastUtils.toastMsg(
-                                                !TextUtils.isEmpty(msg) ? msg : "行为验证失败");
+                                        String tip =
+                                                !TextUtils.isEmpty(msg) ? msg : "行为验证失败";
+                                        if (code == 432
+                                                || (msg != null
+                                                        && msg.toLowerCase()
+                                                                .contains("captcha id is invalid"))) {
+                                            tip = "验证码业务 ID 无效，请稍后重试";
+                                        }
+                                        ToastUtils.toastMsg(tip);
                                         if (countDownView != null) {
                                             countDownView.notifySmsRequestFailed();
                                         }
@@ -331,7 +360,8 @@ public class CommonNetUtil {
                                                                 showYiDunCaptcha(
                                                                         activity,
                                                                         phone,
-                                                                        countDownView);
+                                                                        countDownView,
+                                                                        id);
                                                             },
                                                             1100L);
                                             return;
@@ -349,6 +379,49 @@ public class CommonNetUtil {
         Captcha captcha = Captcha.getInstance();
         captcha.init(configuration);
         captcha.validate();
+    }
+
+    private static String resolveCaptchaId(@Nullable SmsCodeResponse parsed) {
+        if (parsed != null && !TextUtils.isEmpty(parsed.captchaId)) {
+            return parsed.captchaId.trim();
+        }
+        return YIDUN_CAPTCHA_ID;
+    }
+
+    private static String resolveCaptchaIdFromPayload(@Nullable String raw) {
+        if (TextUtils.isEmpty(raw)) {
+            return YIDUN_CAPTCHA_ID;
+        }
+        String s = raw.trim();
+        if (!s.startsWith("{")) {
+            return YIDUN_CAPTCHA_ID;
+        }
+        try {
+            JsonObject o = new JsonParser().parse(s).getAsJsonObject();
+            String id = firstNonEmptyString(o, "captchaId", "captcha_id", "verifyKey", "verify_key", "captcha");
+            return !TextUtils.isEmpty(id) ? id : YIDUN_CAPTCHA_ID;
+        } catch (Exception e) {
+            return YIDUN_CAPTCHA_ID;
+        }
+    }
+
+    @Nullable
+    private static String firstNonEmptyString(JsonObject o, String... keys) {
+        if (o == null || keys == null) {
+            return null;
+        }
+        for (String key : keys) {
+            if (o.has(key) && !o.get(key).isJsonNull()) {
+                try {
+                    String v = o.get(key).getAsString();
+                    if (!TextUtils.isEmpty(v)) {
+                        return v.trim();
+                    }
+                } catch (Exception ignored) {
+                }
+            }
+        }
+        return null;
     }
 
     private static SmsCodeResponse parseSmsCodeData(Object data) {
@@ -372,6 +445,11 @@ public class CommonNetUtil {
                     && !o.get("image").isJsonNull()
                     && !TextUtils.isEmpty(o.get("image").getAsString())) {
                 fromJson.type = SMS_DATA_TYPE_IMAGE_CAPTCHA;
+            }
+            if (TextUtils.isEmpty(fromJson.captchaId)) {
+                fromJson.captchaId =
+                        firstNonEmptyString(
+                                o, "captchaId", "captcha_id", "verifyKey", "verify_key", "captcha");
             }
             return fromJson;
         } catch (Exception e) {

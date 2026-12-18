@@ -26,7 +26,8 @@
         android:id="@+id/activity_fun_selected_user_search_et"
         android:layout_width="match_parent"
         android:layout_height="@dimen/dimen_40_dp"
-        android:layout_margin="@dimen/dimen_14_dp"
+        android:layout_marginHorizontal="@dimen/dimen_14_dp"
+        android:layout_marginTop="@dimen/dimen_14_dp"
         android:background="@drawable/bg_f2f2f2_rounded_10"
         android:cursorVisible="true"
         android:focusable="true"
@@ -38,6 +39,19 @@
         android:textSize="15sp"
 
         />
+
+    <TextView
+        android:id="@+id/activity_fun_selected_user_select_all_tv"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="@dimen/dimen_14_dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="4dp"
+        android:paddingVertical="6dp"
+        android:text="全选"
+        android:textColor="@color/color_333333"
+        android:textSize="15sp"
+        android:visibility="gone" />
 
     <RelativeLayout
         android:layout_width="match_parent"

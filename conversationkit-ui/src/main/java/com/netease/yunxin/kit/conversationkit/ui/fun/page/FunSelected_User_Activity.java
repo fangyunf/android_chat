@@ -8,6 +8,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.View;
 
@@ -35,6 +36,7 @@ import com.yaoxin.appbase.model.ParamsBean;
 import com.yaoxin.appbase.model.RegisterBean;
 import com.yaoxin.appbase.net.CommonCallback;
 import com.yaoxin.appbase.net.HttpUtil;
+import com.yaoxin.appbase.net.NetServerException;
 import com.yaoxin.appbase.utils.AppProxy;
 import com.yaoxin.appbase.utils.BaseEvent;
 import com.yaoxin.appbase.utils.DataUtil;
@@ -58,6 +60,9 @@ import retrofit2.Response;
 
 public class FunSelected_User_Activity extends BaseActivity implements View.OnClickListener {
 
+    /** 拉人接口单次最多 50 人 */
+    private static final int PULL_BATCH_SIZE = 50;
+
     ArrayList<GroupInfoBean> mContactModels = new ArrayList<>();
     private ActivityFunSelectedUserBinding binding;
     Fun_Selected_UserListAdapter adapter = new Fun_Selected_UserListAdapter();
@@ -65,6 +70,7 @@ public class FunSelected_User_Activity extends BaseActivity implements View.OnCl
     int page_type = 0;
     GroupInfoBean groupInfoBean;
     ArrayList ids = new ArrayList<>();
+    private boolean submittingPull = false;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -84,11 +90,19 @@ public class FunSelected_User_Activity extends BaseActivity implements View.OnCl
 
         binding.activityFunSelectedUserNav.addCloseImageButton().setOnClickListener(this);
         binding.activityFunSelectedUserConfirmTv.setOnClickListener(this);
+        binding.activityFunSelectedUserSelectAllTv.setOnClickListener(this);
+
+        // 创建群 / 邀请好友：搜索栏下显示全选
+        if (page_type == 1 || page_type == 2) {
+            binding.activityFunSelectedUserSelectAllTv.setVisibility(View.VISIBLE);
+        }
 
         if (page_type == 2) {
             binding.activityFunSelectedUserNav.getTitleView().setText("邀请好友");
-            for (GroupInfoBean tempBen : groupInfoBean.userInfos) {
-                ids.add(tempBen.userId);
+            if (groupInfoBean != null && groupInfoBean.userInfos != null) {
+                for (GroupInfoBean tempBen : groupInfoBean.userInfos) {
+                    ids.add(tempBen.userId);
+                }
             }
         }
         if (page_type == 3) {
@@ -281,19 +295,7 @@ public class FunSelected_User_Activity extends BaseActivity implements View.OnCl
                 }
 
                 baseQuickAdapter.getItem(i).isSelected = !baseQuickAdapter.getItem(i).isSelected;
-                int count = 0;
-                for (GroupInfoBean tempInfoBean : baseQuickAdapter.getItems()) {
-                    if (tempInfoBean.isSelected) {
-                        count++;
-                    }
-
-                }
-                if (count > 0) {
-                    binding.activityFunSelectedUserConfirmTv.setText("确定  " + count);
-                } else {
-
-                    binding.activityFunSelectedUserConfirmTv.setText("确定");
-                }
+                refreshConfirmAndSelectAllUi();
                 adapter.notifyDataSetChanged();
             }
         });
@@ -333,23 +335,137 @@ public class FunSelected_User_Activity extends BaseActivity implements View.OnCl
                     ArrayList<GroupInfoBean> tempArr = new ArrayList<>();
                     for (GroupInfoBean temp :
                             mContactModels) {
-                        if (temp.name.contains(string)) {
+                        if (temp.name != null && temp.name.contains(string)) {
                             tempArr.add(temp);
                         }
                     }
                     adapter.setItems(tempArr);
                     adapter.notifyDataSetChanged();
                 }
+                refreshConfirmAndSelectAllUi();
             }
         });
 
     }
 
+    private void refreshConfirmAndSelectAllUi() {
+        int count = 0;
+        for (GroupInfoBean tempInfoBean : mContactModels) {
+            if (tempInfoBean != null && tempInfoBean.isSelected) {
+                count++;
+            }
+        }
+        if (count > 0) {
+            binding.activityFunSelectedUserConfirmTv.setText("确定  " + count);
+        } else {
+            binding.activityFunSelectedUserConfirmTv.setText("确定");
+        }
+        if (binding.activityFunSelectedUserSelectAllTv.getVisibility() == View.VISIBLE) {
+            binding.activityFunSelectedUserSelectAllTv.setText(
+                    isCurrentListAllSelected() ? "取消全选" : "全选");
+        }
+    }
+
+    private boolean isCurrentListAllSelected() {
+        List<GroupInfoBean> items = adapter.getItems();
+        if (items == null || items.isEmpty()) {
+            return false;
+        }
+        for (GroupInfoBean bean : items) {
+            if (bean == null || !bean.isSelected) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** 全选只作用于当前列表（含搜索结果），不把已在群里的人勾上（邀请页已过滤） */
+    private void toggleSelectAll() {
+        List<GroupInfoBean> items = adapter.getItems();
+        if (items == null || items.isEmpty()) {
+            return;
+        }
+        boolean select = !isCurrentListAllSelected();
+        for (GroupInfoBean bean : items) {
+            if (bean != null) {
+                bean.isSelected = select;
+            }
+        }
+        adapter.notifyDataSetChanged();
+        refreshConfirmAndSelectAllUi();
+    }
+
+    private void submitPullPeopleBatches(final String groupId, final ArrayList<String> members, final int batchIndex) {
+        if (TextUtils.isEmpty(groupId) || members == null || members.isEmpty()) {
+            submittingPull = false;
+            return;
+        }
+        int totalBatches = (members.size() + PULL_BATCH_SIZE - 1) / PULL_BATCH_SIZE;
+        int from = batchIndex * PULL_BATCH_SIZE;
+        if (from >= members.size()) {
+            submittingPull = false;
+            ToastUtils.toastMsg("邀请成功");
+            EventBus.getDefault().post(new BaseEvent("reloadTeamSettingData"));
+            finish();
+            return;
+        }
+        int to = Math.min(from + PULL_BATCH_SIZE, members.size());
+        ArrayList<String> batch = new ArrayList<>(members.subList(from, to));
+        if (members.size() > PULL_BATCH_SIZE) {
+            ToastUtils.toastMsg("正在邀请 " + (batchIndex + 1) + "/" + totalBatches);
+        }
+        RegisterBean bean = new RegisterBean();
+        bean.groupId = groupId;
+        bean.members = batch;
+        HttpUtil.apiW()
+                .group_pullPeopleGroup(bean)
+                .enqueue(
+                        new CommonCallback<NetData>() {
+                            @Override
+                            public void Successful(
+                                    Call<NetData> call,
+                                    Response<NetData> response,
+                                    NetData body) {
+                                int next = batchIndex + 1;
+                                if (next * PULL_BATCH_SIZE < members.size()) {
+                                    submitPullPeopleBatches(groupId, members, next);
+                                } else {
+                                    submittingPull = false;
+                                    ToastUtils.toastMsg(
+                                            body != null && body.msg != null && !body.msg.isEmpty()
+                                                    ? body.msg
+                                                    : "邀请成功");
+                                    EventBus.getDefault().post(new BaseEvent("reloadTeamSettingData"));
+                                    finish();
+                                }
+                            }
+
+                            @Override
+                            public void Failure(Call<NetData> call, Throwable t) {
+                                submittingPull = false;
+                                // 前面批次已成功：先刷新群成员
+                                if (batchIndex > 0) {
+                                    EventBus.getDefault().post(new BaseEvent("reloadTeamSettingData"));
+                                }
+                                if (t instanceof NetServerException
+                                        && ((NetServerException) t).getErrCode() == 588) {
+                                    // 群人数上限：走升级提示，不再继续下一批
+                                    XKitRouter.withKey("BuyGroupFeatureActivity")
+                                            .withParam("type", 0)
+                                            .withParam("groupId", groupId)
+                                            .withContext(FunSelected_User_Activity.this)
+                                            .navigate();
+                                }
+                            }
+                        });
+    }
 
     @Override
     public void onClick(View view) {
         if (view == binding.activityFunSelectedUserNav.addCloseImageButton()) {
             finish();
+        } else if (view == binding.activityFunSelectedUserSelectAllTv) {
+            toggleSelectAll();
         } else if (view == binding.activityFunSelectedUserConfirmTv) {
 
             ArrayList list = new ArrayList();
@@ -396,24 +512,33 @@ public class FunSelected_User_Activity extends BaseActivity implements View.OnCl
                 });
 
             } else if (page_type == 2) {
-                RegisterBean bean = new RegisterBean();
-                bean.groupId = groupInfoBean.groupId;
-                bean.members = list;
-                HttpUtil.apiW().group_pullPeopleGroup(bean)
-                        .enqueue(new CommonCallback<NetData>() {
-                            @Override
-                            public void Successful(Call<NetData> call, Response<NetData> response, NetData body) {
-                                ToastUtils.toastMsg(body.msg);
-
-                                EventBus.getDefault().post(new BaseEvent("reloadTeamSettingData"));
-                                finish();
-                            }
-
-                            @Override
-                            public void Failure(Call<NetData> call, Throwable t) {
-
-                            }
-                        });
+                if (submittingPull) {
+                    return;
+                }
+                if (groupInfoBean == null || TextUtils.isEmpty(groupInfoBean.groupId)) {
+                    ToastUtils.toastMsg("群信息无效");
+                    return;
+                }
+                if (list.isEmpty()) {
+                    ToastUtils.toastMsg("请选择好友");
+                    return;
+                }
+                // 过滤空成员 ID
+                ArrayList<String> members = new ArrayList<>();
+                for (Object idObj : list) {
+                    if (idObj != null) {
+                        String id = String.valueOf(idObj);
+                        if (!TextUtils.isEmpty(id)) {
+                            members.add(id);
+                        }
+                    }
+                }
+                if (members.isEmpty()) {
+                    ToastUtils.toastMsg("请选择好友");
+                    return;
+                }
+                submittingPull = true;
+                submitPullPeopleBatches(groupInfoBean.groupId, members, 0);
             } else if (page_type == 3) {
                 RegisterBean registerBean = new RegisterBean();
                 registerBean.groupId = groupInfoBean.groupId;
