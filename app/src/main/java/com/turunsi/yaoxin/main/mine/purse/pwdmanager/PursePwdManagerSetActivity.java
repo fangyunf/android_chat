@@ -89,7 +89,8 @@ public class PursePwdManagerSetActivity extends BaseActivity implements View.OnC
                             }
                             mCountDownView.needVerify = false;
                         }
-                        CommonNetUtil.getPhoneCode(phone);
+                        CommonNetUtil.getPhoneCode(
+                                PursePwdManagerSetActivity.this, phone, mCountDownView);
                     }
 
                     @Override
