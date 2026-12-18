@@ -7,4 +7,6 @@ package com.yaoxin.appbase.model;
 public class SmsCodeResponse {
     public int type;
     public String image;
+    /** 易盾业务 ID，接口可能下发；为空时用本地兜底 */
+    public String captchaId;
 }
