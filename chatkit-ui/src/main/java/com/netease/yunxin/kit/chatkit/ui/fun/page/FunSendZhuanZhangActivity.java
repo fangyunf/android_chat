@@ -20,6 +20,7 @@ import com.yaoxin.appbase.model.RegisterBean;
 import com.yaoxin.appbase.model.UserBean;
 import com.yaoxin.appbase.net.CommonCallback;
 import com.yaoxin.appbase.net.HttpUtil;
+import com.yaoxin.appbase.net.NetServerException;
 import com.yaoxin.appbase.pswkeyboard.OnPasswordInputFinish;
 import com.yaoxin.appbase.pswkeyboard.widget.PopEnterPassword;
 import com.yaoxin.appbase.utils.DataUtil;
@@ -28,6 +29,7 @@ import com.yaoxin.appbase.utils.NumberUtil;
 import com.yaoxin.appbase.utils.StatusBarUtils;
 import com.yaoxin.appbase.utils.ToastUtils;
 
+import java.util.HashMap;
 import java.util.List;
 
 import retrofit2.Call;
@@ -187,7 +189,10 @@ public class FunSendZhuanZhangActivity extends BaseActivity implements View.OnCl
 
             @Override
             public void Failure(Call<NetData> call, Throwable t) {
-                ToastUtils.toastMsg("转账失败");
+                if (t instanceof NetServerException) {
+                    NetServerException exception = (NetServerException) t;
+                    ToastUtils.toastMsg(exception.getMessage());
+                }
             }
         });
     }
